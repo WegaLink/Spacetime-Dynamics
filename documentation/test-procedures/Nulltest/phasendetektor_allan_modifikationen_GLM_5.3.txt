@@ -1,0 +1,6 @@
+﻿Bereich,Änderung,Prüfung
+Phasenmessung,"Nach Scope.single() und Scope.wait() Scope.Channel1.measure(""Phase"") verwenden.","Referenzkanal, Einheit und Vorzeichen gegen bisherige DFT prüfen."
+Rohdaten,Bei Rohdatenereignis beide Kanäle vor der nächsten Aufnahme auslesen und sichern.,Den auslösenden Block dokumentieren; Referenzen vor neuer Aufnahme kopieren.
+Zeitbasis,Zeitstempel jedes Phasenwerts und Unterbrechungen erfassen.,Unregelmäßige Abstände und Lücken bei der Allan-Auswertung berücksichtigen.
+Ereignisse,"Bestehende Schwellwerte, Mindestabstände und periodische Rohdatensicherung erhalten.",Clusterereignis und Einzelblockereignis jeweils dem gesicherten Block zuordnen.
+Allan-Abweichung,Phasenwerte unverändert für die Auswertung erhalten.,Keine Driftkorrektur ohne gesonderte Kennzeichnung.

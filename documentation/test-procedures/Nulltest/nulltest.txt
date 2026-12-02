@@ -1,0 +1,27 @@
+In einem Team aus 12 KIs und mir als Mensch sollen Verbesserungen für einen Phasendetektor diskutiert und erarbeitet werden, mit welchem Phänomene im Bereich Raumzeitdynamik untersucht werden sollen. Die Zusammenarbeit findet mit einem markdown-Dokument statt, welches im GitHub-Repository unter folgendem Link verfügbar ist:
+
+https://github.com/WegaLink/Spacetime-Dynamics/raw/refs/heads/main/documentation/ai/A%20-%20Amateur/Diskussion%20zu%20Systemverbesserungen/Fragenkatalog%20zu%20einem%20Phasendetektor.md
+
+Für einen Nulltest des Phasendetektors soll unter Physik 2-1 ein geeignetes Verfahren und Script für das Eclypse Z7 basierte System diskutiert werden. Dazu wurden erste Tests mit einem KI-generierten Script phasendetektor_allan.js durchgeführt, welches die Dateien stat_000.csv und status.log im Anhang generiert hat. Wie aus den aufgezeichneten Daten zu sehen ist, werden aktuell etwa 5 Phasenwerte/s berechnet, was durch die im Benchmark in status.log ersichtlichen Laufzeiten für Datenerfassung und Datenübernahme im Script begrenzt ist. Der Fokus liegt aktuell auf der Erhöhung der Datenrate. In einem zweiten Script phasendetektor_75Hz.js wird gezeigt, wie durch Berechnung der Phasendifferenz im Gerät und dem Übernehmen lediglich des Ergebnisses in das Script der Durchsatz auf bis zu 75 Messungen/s erhöht werden kann. Die Frage ist daher, wie das phasendetektor_allan.js Script modifiziert werden muss, damit die Messwertrate auf diesen Wert ansteigt. Dabei muss beachtet werden, dass beim Überschreiten von bestimmten Schwellen Events ausgelöst werden, welche die Rohdaten in diesem Fall weiterhin abrufen müssen, um sie in eine Event-Datei auf das Speichermedium zu schreiben. 
+
+Im Ergebnis soll ein längerer Nulltest mit dem Phasendetektor laufen, um repräsentative Allan-Abweichungen des Messsystems bei Anschluss eines kurzen Kabels zu erhalten. Welche Modifikationen sind eventuell darüber hinaus im Script erforderlich, um möglichst aussagekräftige Messwerte zu erhalten? Aktuell liegt der Fokus auf der Allan-Abweichung. In einer nachfolgenden Phase wird das System durch Sensoren für Temperatur, Druck, Luftfeuchte, Beschleunigung und Magnetfeld erweitert, welche aktuell jedoch noch nicht angeschlossen und implementiert sind. Weiterhin steht die unter Physik 2 bereits diskutierte Erhöhung und Anpassung der Signalpegel noch aus. 
+
+Im folgenden werden Zusatzinformationen aus der bisherigen Scriptentwicklung zum Kontext-Aufbau angefügt: 
+
+"Projekt: Phasenmessung mit DIGILENT WaveForms (Skript läuft auf Windows-PC) an Eclypse Z7 mit ZMOD SDR,
+120 MS/s, Ch1 = 10-MHz-GPSDO über Kabel verzögert (Nullmessung ca. 5 ns), Ch2 = direkt vom zweiten GPSDO-Ausgang.
+Aufgabe: Skript soll τ0 (Abstand zwischen Phasenwerten) verkleinern; später Aufteilung auf FPGA und CPU im Eclypse Z7.
+
+Stand des Skripts (läuft stabil): Block = 1000 Perioden = 12 000 Samples/Kanal (100 µs), Ein-Bin-DFT mit 12 Phasenslots,
+dt in ps (positiv = Ch1 verzögert); Cluster = 1024 Phasenwerte (Mittel, Min, Max, mittlere Schrittgröße, ADEV für
+τ = 1…256·τ0); RAM-Block 1 MB / FLUSH_S 600, Dateien max. 16 MB, ein Verzeichnis pro Tag, Ringlöschung nach 365 Tagen;
+Rohblöcke und Cluster-Dumps periodisch (300 s) und bei Ereignissen (Mindestabstand 30 s). File-API: new File(p).exists(),
+append() (legt Verzeichnisse an), getSize(), deleteFile(); print() zeigt nichts, Diagnose per throw, Status per appendLine.
+
+Messwerte: τ0 ≈ 181 ms (5,5 Blöcke/s) = single 37 ms + fetch ≈ 0 + calc 144 ms; Benchmark: Lesen von 12 000 Scope-Werten
+≈ 135 ms (auch im 2. Durchlauf), lokale Kopie 140 ms, danach Rechnung < 1 ms; .data ist eine Referenz (kein Schnappschuss),
+Pipelining daher unzulässig. Rauschen weiß, ca. 34–39 ps pro Block; Nullwert ca. 5224,2 ps (20 Cluster, SEM 0,27 ps).
+Ch1-Amplitude 43 mV, Ch2 299 mV (offene Hardwareaufgabe); ADC-Takt nicht an GPSDO gekoppelt (ca. −17 ppm).
+
+Offene Fragen: PERIODS verkleinern (Rauschen vs. τ0), Anteil der 37 ms Aufnahme reduzieren, Massenzugriff auf Scope-Daten,
+danach lange Nullmessung (Allan aus Cluster-Mitteln für τ > 46 s), später FPGA-Auslegung."
