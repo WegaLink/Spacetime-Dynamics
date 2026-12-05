@@ -66,6 +66,7 @@
 | Methodik | Soll ein Nahfeld-Test mit einem irreversiblen Laborprozess (Phasenübergang, Verdunstung) als Empfindlichkeitsinjektion dienen, analog zu Methodik 2, und welcher Nullversuch (dieselbe Wärme, ohne den Prozess) ist Pflicht? MiniMax und Mistral. Ein Prozent-Effekt im Nahfeld, der den Detektor nicht bewegt, begrenzt jede kosmische ppm-Erwartung. | offen | [Methodik_11](#methodik-11) |
 | Methodik | Wie kann eine KI-gestützte Störsignal-Erkennung und Vorselektion erfolgen und welche Anforderungen gibt es an eine Hardware-Skalierung? | Impuls dokumentiert | [Methodik_12](#methodik-12) |
 | Methodik | Wie können die 100 MS/s Messdaten in WaveForms zu einer Phasendifferenz zwischen Channel 1 und 2 mit einem 1 ms Zyklus verarbeitet werden? Wie sieht ein Script in WaveForms aus, welches diese Phasendifferenz in eine Datei schreibt? | offen | [Methodik_13](#methodik-13) |
+| Methodik | Wie kann das WaveForms Script zur Phasendifferenz um eine Visualisierung ähnlich der Darstellung von Messsignalen im Vorängersystem von 2021 erweitert werden?  | offen | [Methodik_14](#methodik-14) |
 | Messung | Welche Erkenntnisse gibt es zu möglichen alternativen Entstehungsmechanismen der beobachteten 204-min-Chirp-Signale jenseits der diskret selbstähnlichen (DSS) kritischen Lösung des gravitativen Kollapses (Choptuik 1993)? | offen | [Messung_1](#messung-1) |
 | Messung | Sind die 13 Impulse im Abstand 3604 s mit Abtastraster, Zählerlänge oder Timer-Überlauf kommensurabel, und bleiben sie bei abgeschlossenem Eingang oder abgeschaltetem Detektor bestehen? | offen | [Messung_2](#messung-2) |
 | Messung | Sind Pause- und Burst-Statistik linear in einer elektrisch oder mechanisch injizierten Laufzeitänderung, und welches Vorzeichen und welcher Zyklusbereich gelten? Das entscheidet die Zuordnung experimentell, bevor eine Transferfunktion behauptet wird. (GPT, Grok) | offen | [Messung_3](#messung-3) |
@@ -1396,6 +1397,15 @@ Um den strengen Falsifikationskriterien des Projekts gerecht zu werden, wird die
 - **Frage:** Wie können die 100 MS/s Messdaten in WaveForms zu einer Phasendifferenz zwischen Channel 1 und 2 mit einem 1 ms Zyklus verarbeitet werden? Wie sieht ein Script in WaveForms aus, welches diese Phasendifferenz in eine Datei schreibt?
 - **Antwort / Impuls:** ausstehend
 - **Quelle:** [KI-Beiträge](https://github.com/WegaLink/Spacetime-Dynamics/raw/refs/heads/main/documentation/ai/A%20-%20Amateur/Diskussion%20zu%20Systemverbesserungen/Methodik%213/)
+- **Prüfbarkeit:** direkt messbar
+- **Technische Konsequenz:** derzeit keine unmittelbare Änderung am Messaufbau
+- **Offene Prüfung:** derzeit keine offene Prüfung
+- **Status:** in Bearbeitung
+### Methodik 14
+- **Datum:** 2026-12-05
+- **Frage:** Wie kann das WaveForms Script zur Phasendifferenz um eine Visualisierung ähnlich der Darstellung von Messsignalen im Vorängersystem von 2021 erweitert werden?
+- **Antwort / Impuls:** ausstehend
+- **Quelle:** [KI-Beiträge](https://github.com/WegaLink/Spacetime-Dynamics/raw/refs/heads/main/documentation/ai/A%20-%20Amateur/Diskussion%20zu%20Systemverbesserungen/Methodik%214/)
 - **Prüfbarkeit:** direkt messbar
 - **Technische Konsequenz:** derzeit keine unmittelbare Änderung am Messaufbau
 - **Offene Prüfung:** derzeit keine offene Prüfung
