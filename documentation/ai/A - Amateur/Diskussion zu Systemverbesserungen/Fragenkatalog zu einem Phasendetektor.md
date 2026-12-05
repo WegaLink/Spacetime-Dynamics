@@ -379,7 +379,7 @@ Um die Rate auf **~75 Messungen/s** zu heben, muss das Prinzip aus `phasendetekt
    *(Hinweis: Falls auf dem Eclypse Z7 direkt über die WaveForms SDK / C++-API oder den internen FPGA-Core gearbeitet wird, liefert das Gerät die Phasendifferenz direkt fertig vorberechnet, sodass der CPU-Overhead entfällt).*
 2. **Entkopplung von Normalbetrieb und Event-Aufzeichnung (Zwei-Pfad-Strategie):**
    * **Regulärer Pfad (High-Speed):** Pro Messzyklus wird *nur* der fertige Phasenwert (bzw. das daraus berechnete $\Delta t$) geholt und in den Ringpuffer / Cluster-Speicher geschrieben. Das drückt die Zykluszeit auf die von der Hardware vorgegebenen ~11–13 ms ($\approx 75\text{ Hz}$).
-   * **Event-Pfad (Bedingter Abruf):** Läuft der aktuelle Phasenwert in einen Schwellenwert-Alarm (z. B. `blockEvent` durch Überschreitung von $\max(\text{FLOOR}, \sigma)$), triggert das Skript *erst in diesem Moment* den zeitaufwendigen Rohdatenabruf (`Scope.Channel1.data`, `Scope.Channel2.data`) und schreibt den Rohdatenblock in die Event-Datei (`#RAW ...`). 
+   * **Event-Pfad (Bedingter Abruf):** Läuft der aktuelle Phasenwert in einen Schwellenwert-Alarm (z. B. `blockEvent` durch Überschreitung von ($\max(\text{FLOOR}, \sigma)$), triggert das Skript *erst in diesem Moment* den zeitaufwendigen Rohdatenabruf (`Scope.Channel1.data`, `Scope.Channel2.data`) und schreibt den Rohdatenblock in die Event-Datei (`#RAW ...`). 
 
 Durch diese Änderung läuft der Großteil der Messzeit im schlanken High-Speed-Modus mit 75 Hz, während bei echten Anomalien oder Schwellenüberschreitungen die vollen Rohdaten für die forensische Analyse gesichert werden.
 

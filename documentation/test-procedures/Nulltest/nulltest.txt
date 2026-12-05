@@ -25,3 +25,45 @@ Ch1-Amplitude 43 mV, Ch2 299 mV (offene Hardwareaufgabe); ADC-Takt nicht an GPSD
 
 Offene Fragen: PERIODS verkleinern (Rauschen vs. τ0), Anteil der 37 ms Aufnahme reduzieren, Massenzugriff auf Scope-Daten,
 danach lange Nullmessung (Allan aus Cluster-Mitteln für τ > 46 s), später FPGA-Auslegung."
+
+---
+
+Das Problem mit der deutlich höheren Allan-Abweichung nach Umstellung auf eine Abfrage der Phase als eine von WinForms effizient berechnete Größe hat sich anders als erwartet geklärt. Die Ursache lag in einer zuvor nicht beachteten engen Verkopplung und Abhängigkeit des Scripts von den Einstellungen des Scope. Dieses muss für eine optimale Funktion des Scripts in der Zeitbasis so eingestellt sein, dass die Blockgröße mit aktuell 12 x 1000 Samples genau auf dem Bildschirm dargestellt wird. Zuvor war ein höherer Zoom der Messwerte eingestellt und es gingen deutlich weniger Messwerte in einem Block in die Phasenberechnung ein, was eine stark gestiegene Schwankungsbreite verursachte. Im Anhang befinden sich ein Log und Statistik für einige Stunden mit optimierten Einstellungen. Dabei wird eine Messwertrate von etwa 33 Blöcken dokumentiert bei gleichzeitig gleich gebliebener Schwankungsbreite der Signale von etwa 170 ps und einer mittleren Schrittweite von bis zu 40 ps. Die Frage ist nun, wie die Prozessparameter für den Nulltest eventuell noch angepasst werden sollten, um eine möglichst hohe Aussagekraft beim Nulltest zu bekommen. Einige KIs haben vorgeschlagen, dafür die Clustergröße von 1024 auf 4096 oder 8192 zu erhöhen und damit auch die ADEV/TAUS Werte zu erweitern. Die Anpassung der Signalpegel ist ebenfalls bereits vorgesehen und wird vor dem Nulltest erfolgen. Welche weiteren Modifikationen wären noch zu empfehlen? 
+
+Basierend auf den beschriebenen Erkenntnissen wurde weiterhin der in WaveForms vorhandene Phasen-Algorithmus mit dem (langsamen) Algorithmus im ursprünglichen Script verglichen. Es zeigte sich, dass bei Einhaltung der notwenigen Scope-Einstellungen beide Algorithmen etwa gleiche Schwankungsbreite, mittlere Schrittgrößen und ADEV Werte liefern. Ebenso sind nun die aktuell mit 33 Blöcken/s gemessenen ADEV-Werte wieder vergleichbar mit den ursprünglichen Werten des langsamen Algorithmus, jedoch unter Beachtung der geänderten Zeiten. Das nun 6-fach kleinere tau0 erfordert, dass der vorherige adev_1tau0 Wert in der schnelleren Erfassung mit adev_4tau0 verglichen wird, was mit etwa 4e-10 vrgleichbar mit dem vorherigen 3.1e-10 ist. Ist diese Sichtweise korrekt? 
+
+Die Frage des Scripting in den in der WaveForms Engine verfügbaren Berechnungen wurde durch Probieren geklärt, weil in der WaveForms-Dokumentation nicht alle Details beschrieben sind. Im Ergebnis ist das folgende Script entstanden, welches logisch wie die vorherige langsame Implementierung arbeitet, nun jedoch als Teil der WaveForms Engine eine erhöhte Blöckrate von 33 Blöcken/s gegenüber zuvor 5,5 Blöcken/s erlaubt:
+
+var ch1 = Scope.Channel1
+var ch2 = Scope.Channel2
+var data1 = ch1.getData(T1,T2)
+var data2 = ch2.getData(T1,T2)
+var cnt = data1.length
+var avg1 = ch1.measure("Average")
+var avg2 = ch2.measure("Average")
+var s1 = [0,0,0,0,0,0,0,0,0,0,0,0]
+var s2 = [0,0,0,0,0,0,0,0,0,0,0,0]
+var SPP = 12
+var PERIODS = floor(cnt / SPP)
+var i = 0
+for (var p = 0; p < PERIODS; p++){
+  for(var q = 0; q < SPP; q++, i++){
+    s1[q] += data1[i] - avg1
+    s2[q] += data2[i] - avg2
+  }
+}
+var cosT = [], sinT = []
+for (var k = 0; k < SPP; k++) {
+  cosT[k] = cos(2 * PI * k / SPP)
+  sinT[k] = sin(2 * PI * k / SPP)
+}
+var C1 = 0, S1 = 0, C2 = 0, S2 = 0
+for (var k = 0; k < SPP; k++){
+  C1 += s1[k] * cosT[k], S1 += s1[k] * sinT[k]
+  C2 += s2[k] * cosT[k], S2 += s2[k] * sinT[k]
+}
+var re = C1 * C2 + S1 * S2;
+var im = C1 * S2 - S1 * C2;
+var dphi = atan2(im, re);
+var F0 = 10e6
+dphi / (-2 * PI * F0)
