@@ -385,29 +385,42 @@ Durch diese Änderung läuft der Großteil der Messzeit im schlanken High-Speed-
 
 ---
 
+Damit der anstehende Nulltest (mit kurzem Kabel an den GPSDO-Ausgängen) aussagekräftige Allan-Abweichungen liefert, sollten folgende Punkte im Setup und Skript beachtet werden:
+
+**1. Anpassung von CLUSTER und TAUS für längere $\tau$-Were:**
+Mit einer erhöhten Datenrate von ca. 75 Messungen/s sinkt $\tau_0$ drastisch (von bisher ca. 180 ms auf unter 15 ms).
+◦ Wenn CLUSTER = 1024 bleibt, umfasst ein Cluster nur noch ca. 14 Sekunden Messzeit (vorher ~180 s).
+◦ Für tiefere Allan-Abweichungen ($\tau > 46$ s, wie im Kontext erwähnt) sollte entweder CLUSTER erhöht werden (z. B. auf 4096 oder 8192) oder die Arrays der Cluster-Mittelwerte über mehrere Cluster hinweg akkumuliert werden, um die Statistik für größere $m$ stabil zu halten.
+
+**2. Thermische und mechanische Isolation:**
+Auch bei einer Nullmessung (gleiche Quelle, kurzes Kabel) schlagen Schwankungen der Umgebungstemperatur auf Steckverbinder und die analoge Eingangsstufe (ZMOD SDR) durch. Der Test sollte in einer thermisch ruhigen Umgebung (ohne direkte Zugluft/Sonneneinstrahlung) laufen.
+
+**3. Amplitude / Pegel-Kompensation:**
+Aus dem Kontext geht hervor, dass Ch1 (43 mV) und Ch2 (299 mV) stark unterschiedliche Pegel aufweisen. Auch wenn dies eine offene Hardware-Aufgabe ist, empfiehlt es sich, für den Nulltest symmetrische Pegel anzustreben, um amplitudenabhängige Trigger- oder Mischer-Asymmetrien (AM-PM-Konversion) zu minimieren.
+
 Hier ist das modifizierte Skript, das direkt für das Eclypse Z7 / WaveForms eingesetzt werden kann:
 
 ```javascript
 // ===================== Konfiguration =====================
 var FS = 120e6, F0 = 10e6, SPP = 12;           // Samplerate, Signalfrequenz, Samples/Periode
-var PERIODS = 1000, NS = SPP * PERIODS;        // 12000 Samples pro Sample-Datenblock (nur für Events/Periodisch)
-var CLUSTER = 1024;                            // 1024 Phasenwerte pro Cluster
-var TAUS = [1, 2, 4, 8, 16, 32, 64, 128, 256]; // Allan: tau = m * tau0
-var DELAY_NOM_PS = 5000;                       // erwartete Laufzeit Ch1 gegen Ch2 (Nullmessung ca. 5 ns)
+var PERIODS = 1000, NS = SPP * PERIODS;        // Samples pro Sample-Datenblock (nur für Events/Periodisch)
+var CLUSTER = 8192;                            // Phasenwerte pro Cluster
+var TAUS = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048]; // Allan: tau = m * tau0
+var DELAY_NOM_PS = 5222;                       // erwartete Laufzeit Ch1 gegen Ch2 (Nullmessung ca. 5.222 ns)
 var VRANGE = 2.0;                              // Eingangsbereich in V (anpassen)
 
 var BASE_DIR = "C:/_FTLightTest/JN58nc_Tuerkenfeld/EKD@JN58nc_Tuerkenfeld.PhaseDetektor_Eclipse_Z7/";  // ANPASSEN: Ziel auf dem Speichermedium
 var RING_DAYS = 365;                           // Tage, danach wird Altes geloescht
 var FILE_MAX = 16 * 1024 * 1024;               // max. Dateigroesse in Zeichen/Bytes
 var RAM_MAX = 1024 * 1024;                     // RAM-Block vor dem Schreiben
-var FLUSH_S = 600;                             // spaetestens alle 10 min schreiben
+var FLUSH_S = 60;                              // spaetestens alle 60 sec schreiben
 
 var RAW_PERIODIC_S = 300, RAW_EVENT_MIN_S = 30;   // Sample-Datenblock
 var CLU_PERIODIC_S = 300, CLU_EVENT_MIN_S = 30;   // Phasen-Cluster
-var BLK_FLOOR_PS = 150, BLK_SIGMA = 6;            // Ereignis: Einzelblock
+var BLK_FLOOR_PS = 90, BLK_SIGMA = 3;             // Ereignis: Einzelblock
 var CLU_FLOOR_PS = 10, CLU_SIGMA = 5;             // Ereignis: Cluster
-var CLU_SPAN_MIN_PS = 300, CLU_SPAN_K = 12;       // ersetzt vorheriges CLU_SPAN_PS
-var WARMUP = 512;                                 // Blocks ohne Ereigniserkennung
+var CLU_SPAN_MIN_PS = 220, CLU_SPAN_K = 3;        // ersetzt vorheriges CLU_SPAN_PS
+var WARMUP = 2048;                                // Blocks ohne Ereigniserkennung
 
 // ===================== Adapter fuer Datei-API =====================
 function fsExists(p) { return new File(p).exists(); }
@@ -450,7 +463,7 @@ var cur = { day: "", idx: { stat: 0, ev: 0 }, size: { stat: 0, ev: 0 } };
 var KINDS = ["stat", "ev"];
 var STAT_HEADER = "utc,tau0_s,mean_ps,min_ps,max_ps,mean_step_ps";
 for (var j = 0; j < TAUS.length; j++) STAT_HEADER += ",adev_" + TAUS[j] + "tau0";
-STAT_HEADER += ",block_events,cluster_event\n";
+STAT_HEADER += ",block_events,cluster_event,temp_z7_c,temp_ch1_c,temp_ch2_c,temp_gpsdo_c,pressure_hpa,humidity_%,air_iaq,linacc_x_ms2,linacc_y_ms2,linacc_z_ms2,magnet_x_ut,magnet_y_ut,magnet_z_ut\n";
 
 function filePath(kind, day, i) {
   return BASE_DIR + day + "/" + kind + "_" + pad(i, 3) + (kind == "stat" ? ".csv" : ".txt");
@@ -531,11 +544,11 @@ while (true) {
   var t1 = Date.now();
   
   // SCHNELLPFAD: Holt direkt die berechnete Phasendifferenz in Grad vom Gerät (< 0.5 ms)
-  var phaseDeg = Scope.Channel1.measure("Phase"); 
+  var phaseDeg = Scope.Channel2.measure("Phase"); 
   
   // Umrechnung Grad -> dt in ps (analog zur bisherigen DFT-Logik)
   var dphi = (phaseDeg * Math.PI) / 180.0;
-  var dt = -dphi / (2 * Math.PI * F0) * 1e12;
+  var dt = phaseDeg * 1e12; // dphi / (2 * Math.PI * F0) * 1e12;
   var P = 1e12 / F0;
   var d = dt - DELAY_NOM_PS;
   d -= P * Math.round(d / P);
@@ -599,7 +612,7 @@ while (true) {
     var line = new Date(tc0).toISOString() + "," + tau0.toFixed(6) + "," + st.mean.toFixed(2) + "," +
                st.min.toFixed(2) + "," + st.max.toFixed(2) + "," + st.step.toFixed(2);
     for (var j = 0; j < st.adev.length; j++) line += "," + st.adev[j].toExponential(3);
-    line += "," + blkEv + "," + (cluEvent ? 1 : 0) + "\n";
+    line += "," + blkEv + "," + (cluEvent ? 1 : 0) + ",NaN" + ",NaN" + ",NaN" + ",NaN" + ",NaN" + ",NaN" + ",NaN" + ",NaN" + ",NaN" + ",NaN" + ",NaN" + ",NaN" + ",NaN" + "\n";
     buf.stat += line;
 
     // Phasen-Cluster sichern
@@ -631,20 +644,47 @@ while (true) {
   if (tNow - lastFlush >= FLUSH_S * 1000) flushAll(tNow);
 }
 ```
+Nach Umstellung auf eine Abfrage der Phase als eine von WinForms effizient berechnete Größe hatte das Script zunächst eine deutlich höhere Allan-Abweichung. Dies hat sich jedoch anders als erwartet geklärt. Die Ursache lag in einer zuvor nicht beachteten engen Verkopplung und Abhängigkeit des Scripts von den Einstellungen des Scope. Dieses muss für eine optimale Funktion des Scripts in der Zeitbasis so eingestellt sein, dass die Blockgröße mit aktuell 12 x 1000 Samples genau auf dem Bildschirm dargestellt wird. Zuvor war ein höherer Zoom der Messwerte eingestellt und es gingen deutlich weniger Messwerte in einem Block in die Phasenberechnung ein, was eine stark gestiegene Schwankungsbreite verursachte. Im aktuellen Log und Statistik über einige Stunden mit optimierten Einstellungen wird eine Messwertrate von etwa 33 Blöcken/s dokumentiert bei gleichzeitig gleich gebliebener Schwankungsbreite der Signale von etwa 170 ps und einer mittleren Schrittweite von bis zu 40 ps.
 
-Damit der anstehende Nulltest (mit kurzem Kabel an den GPSDO-Ausgängen) aussagekräftige Allan-Abweichungen liefert, sollten folgende Punkte im Setup und Skript beachtet werden:
+Basierend auf den beschriebenen Erkenntnissen wurde weiterhin der in WaveForms vorhandene Phasen-Algorithmus mit dem (langsamen) Algorithmus im ursprünglichen Script verglichen. Es zeigte sich, dass bei Einhaltung der notwendigen Scope-Einstellungen beide Algorithmen etwa gleiche Schwankungsbreite, mittlere Schrittgrößen und ADEV Werte liefern. Ebenso sind nun die aktuell mit 33 Blöcken/s gemessenen ADEV-Werte wieder vergleichbar mit den ursprünglichen Werten des langsamen Algorithmus, jedoch unter Beachtung der geänderten Zeiten. Das nun 6-fach kleinere tau0 erfordert, dass der vorherige adev_1tau0 Wert in der schnelleren Erfassung mit adev_4tau0 verglichen wird, was mit etwa 4e-10 vrgleichbar mit dem vorherigen 3.1e-10 ist. 
 
-**1. Anpassung von CLUSTER und TAUS für längere $\tau$-Were:**
-Mit einer erhöhten Datenrate von ca. 75 Messungen/s sinkt $\tau_0$ drastisch (von bisher ca. 180 ms auf unter 15 ms).
-◦ Wenn CLUSTER = 1024 bleibt, umfasst ein Cluster nur noch ca. 14 Sekunden Messzeit (vorher ~180 s).
-◦ Für tiefere Allan-Abweichungen ($\tau > 46$ s, wie im Kontext erwähnt) sollte entweder CLUSTER erhöht werden (z. B. auf 4096 oder 8192) oder die Arrays der Cluster-Mittelwerte über mehrere Cluster hinweg akkumuliert werden, um die Statistik für größere $m$ stabil zu halten.
+Die Frage des Scripting in den in der WaveForms Engine verfügbaren Berechnungen wurde durch Probieren geklärt, weil in der WaveForms-Dokumentation nicht alle Details beschrieben sind. Im Ergebnis ist das folgende Script entstanden, welches logisch wie die vorherige langsame Implementierung arbeitet, nun jedoch als Teil der WaveForms Engine eine erhöhte Blöckrate von 33 Blöcken/s gegenüber zuvor 5,5 Blöcken/s erlaubt:
 
-**2. Thermische und mechanische Isolation:**
-Auch bei einer Nullmessung (gleiche Quelle, kurzes Kabel) schlagen Schwankungen der Umgebungstemperatur auf Steckverbinder und die analoge Eingangsstufe (ZMOD SDR) durch. Der Test sollte in einer thermisch ruhigen Umgebung (ohne direkte Zugluft/Sonneneinstrahlung) laufen.
-
-**3. Amplitude / Pegel-Kompensation:**
-Aus dem Kontext geht hervor, dass Ch1 (43 mV) und Ch2 (299 mV) stark unterschiedliche Pegel aufweisen. Auch wenn dies eine offene Hardware-Aufgabe ist, empfiehlt es sich, für den Nulltest symmetrische Pegel anzustreben, um amplitudenabhängige Trigger- oder Mischer-Asymmetrien (AM-PM-Konversion) zu minimieren.
-
+```javascript
+var ch1 = Scope.Channel1
+var ch2 = Scope.Channel2
+var data1 = ch1.getData(T1,T2)
+var data2 = ch2.getData(T1,T2)
+var cnt = data1.length
+var avg1 = ch1.measure(„Average“)
+var avg2 = ch2.measure(„Average“)
+var s1 = [0,0,0,0,0,0,0,0,0,0,0,0]
+var s2 = [0,0,0,0,0,0,0,0,0,0,0,0]
+var SPP = 12
+var PERIODS = floor(cnt / SPP)
+var i = 0
+for (var p = 0; p < PERIODS; p++){
+  for(var q = 0; q < SPP; q++, i++){
+    s1[q] += data1[i] - avg1
+    s2[q] += data2[i] - avg2
+  }
+}
+var cosT = [], sinT = []
+for (var k = 0; k < SPP; k++) {
+  cosT[k] = cos(2 * PI * k / SPP)
+  sinT[k] = sin(2 * PI * k / SPP)
+}
+var C1 = 0, S1 = 0, C2 = 0, S2 = 0
+for (var k = 0; k < SPP; k++){
+  C1 += s1[k] * cosT[k], S1 += s1[k] * sinT[k]
+  C2 += s2[k] * cosT[k], S2 += s2[k] * sinT[k]
+}
+var re = C1 * C2 + S1 * S2;
+var im = C1 * S2 - S1 * C2;
+var dphi = atan2(im, re);
+var F0 = 10e6
+dphi / (-2 * PI * F0)
+```
 
 - **Quelle:**  technische Analyse, [KI-Runde](https://github.com/WegaLink/Spacetime-Dynamics/raw/refs/heads/main/documentation/ai/A%20-%20Amateur/Diskussion%20zu%20Systemverbesserungen/Physik%202/) im Verzeichnis Physik 2 [Nulltest](https://github.com/WegaLink/Spacetime-Dynamics/raw/refs/heads/main/documentation/ai/A%20-%20Amateur/Diskussion%20zu%20Systemverbesserungen/Physik%202-1/) im Verzeichnis Physik 2-1 
 - **Prüfbarkeit:** direkt messbar
