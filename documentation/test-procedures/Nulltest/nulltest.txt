@@ -82,8 +82,8 @@ Alle nicht relevanten Parameter (Tuning, Voltage, Cycles, High Switch, High min/
 
 ---
 
-Für den Nulltest wurden die Eingangssignale zum SDR ZMOD im Eclypse Z7 auf 0,8 Vpp an das maximale nominale Signal von 1 Vpp angepasst. Das SDR erhält nun auf beiden Kanälen direkt die angepassten Signale vom GPSDO (ohne Verzögerungsleitung). Die gemessene Phase entspricht daher der Phasendifferenz an zwei Ausgängen des GPSDO. 
+Für den Nulltest wurden die Eingangssignale zum SDR ZMOD im Eclypse Z7 auf 0,8 Vpp an das maximale nominale Signal von 1 Vpp angepasst. Das SDR erhält nun auf beiden Kanälen direkt Signale vom GPSDO (ohne Verzögerungsleitung). Die gemessene Phase entspricht daher der Phasendifferenz an den Ausgängen des GPSDO. 
 
-Durch die Signalanpassung haben sich die ADEV Werte wie vorhergesagt nochmals deutlich verbessert, wie in der angehängten stat Datei zu sehen ist. In der status.log Datei ist ein thermisches Einschwingen des Systems nach dem Einschalten zu sehen, wobei die ADEV Werte reproduzierbar bleiben. 
+Durch die Signalanpassung haben sich die ADEV Werte wie vorhergesagt nochmals deutlich verbessert, wie in der angehängten stat_000.csv Datei zu sehen ist. In der status.log Datei ist ein thermisches Einschwingen des Systems nach dem Einschalten zu sehen, wobei die ADEV Werte reproduzierbar bleiben. 
 
 Was kann aus der aktuell erreichten Allan Abweichung für die Auflösung des reinen Messsystems (ohne Verzögerungsleitung) abgeleitet werden? Gibt es über die bereits implementierten Massnahmen hinaus eventuell noch weitere Ansätze, wie die physikalische Auflösung des Messsystems weiter in Richtung der 1-Femtosekunde-Vision verbessert werden könnte?
