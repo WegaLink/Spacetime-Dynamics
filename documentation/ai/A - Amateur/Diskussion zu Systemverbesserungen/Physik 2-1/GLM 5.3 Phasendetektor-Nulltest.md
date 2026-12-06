@@ -2,8 +2,8 @@
   GLM 5.3 Phasendetektor-Nulltest
 ═══════════════════════════════════════════════════════════════
 
-Exportiert: 5. Dezember 2026 um 11:39
-Nachrichten: 8
+Exportiert: 6. Dezember 2026 um 19:50
+Nachrichten: 10
 Modell: GLM 5.3
 
 ───────────────────────────────────────────────────────────────
@@ -285,6 +285,64 @@ Da die Hardware-Anpassung der Signalpegel (Ausgleich der Asymmetrie von Ch1 und 
 
 ### Fazit
 Das System läuft jetzt mit 33 Blöcken/s stabil, die mathematische Konsistenz ist durch den direkten WaveForms-Skriptblock bewiesen, und die Rauschpegel entsprechen exakt den Erwartungen. Nach der anstehenden Signalpegel-Anpassung der Hardware steht dem langen Nulltest mit Clustergrößen von 2048 oder 4096 absolut nichts mehr im Wege!
+
+───────────────────────────────────────────────────────────────
+
+[👤 Sie]
+Für den Nulltest wurden die Eingangssignale zum SDR ZMOD im Eclypse Z7 auf 0,8 Vpp an das maximale nominale Signal von 1 Vpp angepasst. Das SDR erhält nun auf beiden Kanälen direkt Signale vom GPSDO (ohne Verzögerungsleitung). Die gemessene Phase entspricht daher der Phasendifferenz an den Ausgängen des GPSDO. 
+
+Durch die Signalanpassung haben sich die ADEV Werte wie vorhergesagt nochmals deutlich verbessert, wie in der angehängten stat_000.csv Datei zu sehen ist. In der status.log Datei ist ein thermisches Einschwingen des Systems nach dem Einschalten zu sehen, wobei die ADEV Werte reproduzierbar bleiben. 
+
+Was kann aus der aktuell erreichten Allan Abweichung für die Auflösung des reinen Messsystems (ohne Verzögerungsleitung) abgeleitet werden? Gibt es über die bereits implementierten Massnahmen hinaus eventuell noch weitere Ansätze, wie die physikalische Auflösung des Messsystems weiter in Richtung der 1-Femtosekunde-Vision verbessert werden könnte?
+
+📎 Anhänge: stat_000.csv, status.log
+
+───────────────────────────────────────────────────────────────
+
+[🤖 KI]
+Das ist ein absolut bemerkenswerter Fortschritt! Die Bereinigung der Signalpegel auf 0,8 $V_{pp}$ (nahe am nominalen Optimum des ZMOD SDR) und die direkte Einspeisung beider Kanäle vom GPSDO zeigen in den neuen Daten (`stat_000.csv` und `status.log`) eine dramatische Verbesserung.
+
+Lass uns die beiden Fragen im Detail betrachten:
+
+---
+
+### 1. Was kann aus der aktuell erreichten Allan-Abweichung für die Auflösung des reinen Messsystems abgeleitet werden?
+
+Ein Blick auf die Werte in `stat_000.csv` (z. B. Zeile 2 und folgende) offenbart herausragende Metriken:
+* **Kurzzeit-ADEV (`adev_1tau0` bei $\tau_0 \approx 31\text{ ms}$):** Liegt bei ca. $1,8 \cdot 10^{-10}$.
+* **Langzeit-ADEV (`adev_2048tau0` bei $\tau \approx 63\text{ Sekunden}$):** Sinkt auf unglaubliche **$8,8 \cdot 10^{-14}$**!
+* **Phasenstabilität / Rauschen:** Die mittlere Schrittweite (`mean_step_ps`) hat sich von zuvor ~40 ps auf fantastische **~3,3–3,5 ps** reduziert. Die Schwankungsbreite (`span`) im Log liegt bei direkter Kopplung bei nur noch 12–19 ps über einen Cluster.
+
+**Was leitet sich daraus ab?**
+1. **Das Rauschfloor des Messkerns:** Da beide Kanäle direkt am GPSDO hängen, misst das System das Eigenrauschen des ZMOD SDR + ADC + DFT-Algorithmus. Die Tatsache, dass die ADEV bei längeren Integrationszeiten ($>10\text{ s}$) in den Bereich von **unter $10^{-13}$** vorstößt, beweist, dass der Phasendetektor extrem sauber arbeitet und praktisch kein Eigen-Flickerrauschen im messbaren Fenster zeigt.
+2. **Thermischer Drift:** Im `status.log` sieht man, dass der Mittelwert (Phasendifferenz zwischen den beiden GPSDO-Ausgängen) von zu Beginn ~2555 ps über die Stunden langsam bis auf ~2475 ps wandert. Das ist kein Fehler des Detektors, sondern das klassische thermische Einschwingen der Kabel, Steckverbindungen und der internen Laufzeiten des GPSDO bzw. des Eclypse Z7 Boards nach dem Systemstart. 
+
+---
+
+### 2. Ansätze für den Weg in Richtung der 1-Femtosekunde-Vision ($10^{-15}$)
+
+Um von den aktuellen sub-Picosekunden (bzw. Zehntel-Picosekunden im ADEV) weiter in Richtung der **1-Femtosekunde-Grenze ($1\text{ fs} = 10^{-3}\text{ ps}$)** vorzustoßen, müssen die physikalischen und algorithmischen Grenzen des Setups weiter verschoben werden. Hier sind die vielversprechendsten Ansätze, die über die bisherigen Maßnahmen hinausgehen:
+
+#### A. Phasenstarre Taktkopplung (ADC-Clock an GPSDO)
+* **Aktueller Zustand:** Im Kontext wurde erwähnt: *„ADC-Takt nicht an GPSDO gekoppelt (ca. −17 ppm)“*. 
+* **Femtosekunden-Hürde:** Solange der Abtasttakt des ADCs (120 MS/s) frei auf einem internen Oszillator des Eclypse Z7 läuft und nicht direkt mit dem 10-MHz-Referenztakt des GPSDO synchronisiert (PLL / CLKIN) ist, entsteht ein leichter Taktversatz (Jitter durch Asynchronität von Signal und Abtastung). 
+* **Lösung:** Kopplung des FPGA/ADC-Takts direkt an den 10-MHz-GPSDO-Referenztakt.
+
+#### B. Thermische Isolation und Phasenstabilisierung der Verkabelung
+* Bei einer angestrebten Auflösung im Femtosekundenbereich (1 fs entspricht bei 10 MHz gerade einmal $0,036^\circ$ Phasenverschiebung oder ca. 0,3 Mikrometern (!) elektrischer Kablelänge) wird **Temperatur zuem Hauptstörfaktor**. Eine Änderung der Raumtemperatur um 0,1 °C verändert die Laufzeit von Standard-Koaxialkabeln bereits im Bereich von Pikosekunden.
+* **Lösung:** Verwendung von phasenstabilen Kabeln (PTFE/FEP mit geringem TK), konsequente thermische Isolation (Kompensation über die bald zu aktivierenden Temperatursensoren in den CSV-Spalten U–X) oder Einhausung des Setups.
+
+#### C. Hardware-Migration ins FPGA (Vorbereitung für die CPU/FPGA-Teilung)
+* Das aktuelle Skript läuft auf einem Windows-PC über WaveForms (ca. 32–33 Blöcke/s). 
+* Um echten Echtzeit-Durchsatz ohne Jitter durch das Betriebssystem (Windows-Scheduler, USB-/Netzwerk-Latenzen) zu erhalten, sollte die DFT-Berechnung und die Phasenextraktion direkt in die **PL (Programmable Logic / FPGA) des Z7-Zynq-Chips** verlagert werden. Das FPGA kann jeden einzelnen Zyklus (120 MS/s) ohne Lücken verarbeiten und liefert die Phasenwerte mit ultimativer Hardware-Präzision an die CPU.
+
+#### D. IQ-Modulation & Überabtastung (Oversampling)
+* Die aktuelle Ein-Bin-DFT nutzt 12 Samples pro Periode bei 10 MHz. Durch Erhöhung der Samplerate (oder digitale Downconversion / IQ-Mischung im FPGA) kann das Signal-Rausch-Verhältnis (SNR) mathematisch weiter gesteigert werden, um das thermische Rauschen des ADCs zu unterdrücken.
+
+---
+
+### Nächster Schritt
+Da die Hardware-Signalanpassung und der Nulltest mit Direktanschluss nun exakte, hochreine Ergebnisse liefern, ist die Basis perfekt gelegt. Sobald als nächstes die **Umweltsensoren (Temperatur, Druck etc.)** angeschlossen und im Skript ausgelesen werden (die Spalten U–AG in der CSV stehen ja bereits bereit!), könnt ihr beginnen, den thermischen Drift mathematisch aus den Messdaten herauszurechnen und die ADEV-Kurve im Langzeitbereich noch weiter zu glätten!
 
 ═══════════════════════════════════════════════════════════════
   Ende der Konversation

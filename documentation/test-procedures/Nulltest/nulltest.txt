@@ -67,3 +67,23 @@ var im = C1 * S2 - S1 * C2;
 var dphi = atan2(im, re);
 var F0 = 10e6
 dphi / (-2 * PI * F0)
+
+---
+
+Im Projekt "Phasendetektor" wird die Zusammenarbeit zwischen 12 KIs und mir als Mensch mit einem markdown Dokument unter folgendem Link organisiert:
+
+https://github.com/WegaLink/Spacetime-Dynamics/raw/refs/heads/main/documentation/ai/A%20-%20Amateur/Diskussion%20zu%20Systemverbesserungen/Fragenkatalog%20zu%20einem%20Phasendetektor.md
+
+Unter Methodik 14 soll im Script zur Phasenmessung eine Visualisierung ähnlich wie beim Vorgängersystem von 2021 ergänzt werden. Ein Screenshot LineDelay#51.png befindet sich im Anhang. Diese Ansicht wird als HTML-Seite mit der Funktion sendHtmlResponse() in Html.c/.h auf einem XMC4700 mit einer Zeitoptimierten Implementierung generiert, welche als Vorlage dienen soll. Die neue Überschrift ist 'EKD@JN58nc_Tuerkenfeld.Phasendetektor_EclypseZ7'.
+
+Im Vorgängersystem standen 400 Phasenmesswerte/s zur Verfügung, welche im oberen Chart 'Stat' als 800 Werte über 2 sec dargestellt sind. Das WaveForms-Script phasendetektor_allen.js im Anhang liefert dagegen etwa 33 Messungen/s. Dennoch sollen im oberen Chart ebenfalls 800 Messungen über den sich ergebenden längeren Zeitraum dargestellt werden, um den Verlauf (Varianz) mit dem Vorgängersystem vergleichen zu können. Das darunter liegende Chart 'Cycle' ist spezifisch für das digitale Vorgängersystem und entfällt im aktuellen analogen System. Im mittleren Chart 'Zoom' werden die 800 Messwerte des oberen 'Stat' Charts zu einem Punkt avg/min/max zusammengefasst und von rechts beginnend eingetragen. Alle anderen Punkte im Chart bewegen sich dabei von rechts nach links. Die Linien für Pause/Burst entfallen in diesem Chart wie auch im unteren 'Run' Chart. Dort sollen alle Messwerte von einem 96 sec Zeitintervall so wie im Vorgängersystem zu einem avg/min/max Eintrag zusammengefasst und ebenfalls von rechts beginnend eingetragen werden. Im Ergebnis läuft das untere Chart über etwas mehr als einen Tag. Die Skalen im Zoom- und Run-Chart (1200ps) sollen sich dynamisch in geeigneten Stufen an die jeweiligen Extremwerte in den Messwertverläufen anpassen. Das in der Überschrift angezeigte 'Line delay' stellt jeweils die Mitte der Y-Achse im Zoom- und Run-Chart dar.
+
+Alle nicht relevanten Parameter (Tuning, Voltage, Cycles, High Switch, High min/max) entfallen. Das Chart soll im Tagesverzeichnis der Statistik als HTML-Seite jeweils am Ende eines Tages erzeugt und abgelegt werden. Mit einem Steuerparameter z.B. in einer Datei im log-Verzeichnis soll die Erzeugung des Charts für Testzwecke alle 800 Phasenmesswerte aktiviert werden können. Welche weiteren Festlegungen sind erforderlich, um die Logik des Charts erstellen zu können? Wie sieht das erweiterte WaveForms-Script aus, welches das Chart als phasedetektor.htm wie beschrieben erzeugt?
+
+---
+
+Für den Nulltest wurden die Eingangssignale zum SDR ZMOD im Eclypse Z7 auf 0,8 Vpp an das maximale nominale Signal von 1 Vpp angepasst. Das SDR erhält nun auf beiden Kanälen direkt die angepassten Signale vom GPSDO (ohne Verzögerungsleitung). Die gemessene Phase entspricht daher der Phasendifferenz an zwei Ausgängen des GPSDO. 
+
+Durch die Signalanpassung haben sich die ADEV Werte wie vorhergesagt nochmals deutlich verbessert, wie in der angehängten stat Datei zu sehen ist. In der status.log Datei ist ein thermisches Einschwingen des Systems nach dem Einschalten zu sehen, wobei die ADEV Werte reproduzierbar bleiben. 
+
+Was kann aus der aktuell erreichten Allan Abweichung für die Auflösung des reinen Messsystems (ohne Verzögerungsleitung) abgeleitet werden? Gibt es über die bereits implementierten Massnahmen hinaus eventuell noch weitere Ansätze, wie die physikalische Auflösung des Messsystems weiter in Richtung der 1-Femtosekunde-Vision verbessert werden könnte?
