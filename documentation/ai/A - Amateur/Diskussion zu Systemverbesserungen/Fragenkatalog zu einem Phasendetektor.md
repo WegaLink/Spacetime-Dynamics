@@ -65,7 +65,7 @@
 | Methodik | Lässt sich die behauptete Finsternis-Signatur (Reaktion beim Wiederaufheizen, nicht bei der geometrischen Bedeckung) gegen Wetter und lokale Thermik prüfen, oder ist sie prinzipiell mit einem Wärmekanal verwechselt? Gemini und MiniMax machen daraus ein Template. Ohne Wärmekanal ist es keines. | offen | [Methodik_10](#methodik-10) |
 | Methodik | Soll ein Nahfeld-Test mit einem irreversiblen Laborprozess (Phasenübergang, Verdunstung) als Empfindlichkeitsinjektion dienen, analog zu Methodik 2, und welcher Nullversuch (dieselbe Wärme, ohne den Prozess) ist Pflicht? MiniMax und Mistral. Ein Prozent-Effekt im Nahfeld, der den Detektor nicht bewegt, begrenzt jede kosmische ppm-Erwartung. | offen | [Methodik_11](#methodik-11) |
 | Methodik | Wie kann eine KI-gestützte Störsignal-Erkennung und Vorselektion erfolgen und welche Anforderungen gibt es an eine Hardware-Skalierung? | Impuls dokumentiert | [Methodik_12](#methodik-12) |
-| Methodik | Wie können die 120 MS/s Messdaten in WaveForms zu einer Phasendifferenz zwischen Channel 1 und 2 mit einem 1 ms Zyklus verarbeitet werden? Wie sieht ein Script in WaveForms aus, welches diese Phasendifferenz in eine Datei schreibt? | offen | [Methodik_13](#methodik-13) |
+| Methodik | Wie können die 120 MS/s Messdaten in WaveForms zu einer Phasendifferenz zwischen Channel 1 und 2 mit einem 1 ms Zyklus verarbeitet werden? Wie sieht ein Script in WaveForms aus, welches diese Phasendifferenz in eine Datei schreibt? | in Bearbeitung | [Methodik_13](#methodik-13) |
 | Methodik | Wie kann das WaveForms Script zur Phasendifferenz um eine Visualisierung ähnlich der Darstellung von Messsignalen im Vorängersystem von 2021 erweitert werden?  | offen | [Methodik_14](#methodik-14) |
 | Messung | Welche Erkenntnisse gibt es zu möglichen alternativen Entstehungsmechanismen der beobachteten 204-min-Chirp-Signale jenseits der diskret selbstähnlichen (DSS) kritischen Lösung des gravitativen Kollapses (Choptuik 1993)? | offen | [Messung_1](#messung-1) |
 | Messung | Sind die 13 Impulse im Abstand 3604 s mit Abtastraster, Zählerlänge oder Timer-Überlauf kommensurabel, und bleiben sie bei abgeschlossenem Eingang oder abgeschaltetem Detektor bestehen? | offen | [Messung_2](#messung-2) |
@@ -382,7 +382,7 @@ Im aktuellen Nulltest erhalten beide Eingänge des SDR ZMOD im Eclypse Z7 direkt
 
 Ein Beispiel aus der aktuellen Statistik ergibt bei $\tau_0 = 0{,}031058\text{ s}$ eine Allan-Abweichung von $1{,}83 \times 10^{-10}$; bei $2048\ \tau_0$, entsprechend rund $63{,}6\text{ s}$, beträgt sie $8{,}891 \times 10^{-14}$. Diese dimensionslosen Werte charakterisieren die relative Frequenzstabilität der gemessenen Zeitdifferenz für die jeweilige Mittelungszeit. Sie sind weder unmittelbar eine Zeitangabe noch durch Multiplikation mit der 10-MHz-Periodendauer in die Einzelblockauflösung umzurechnen.
 
-Als ergänzende Zeitgröße kann $\tau \cdot \sigma_y(\tau)$ gebildet werden: Für das genannte Beispiel sind dies bei $\tau_0$ etwa $5{,}7\text{ ps}$ und bei $2048\ \tau_0$ etwa $5{,}7\text{ ps}$. Diese Größe ist ebenfalls keine allgemeine Einzelmessauflösung; ihre Beziehung zur Zeitabweichung und zu einem Auflösungswert hängt von Rauschtyp und Auswerteverfahren ab. TDEV beziehungsweise eine direkt aus den Zeitphasenwerten bestimmte Statistik ergänzt die ADEV daher sinnvoll.
+Als ergänzende Zeitgröße kann $\tau \cdot \sigma_y(\tau)$ gebildet werden: Für das genannte Beispiel sind dies bei $\tau_0$ etwa $5{,}7\text{ ps}$. Diese Größe ist ebenfalls keine allgemeine Einzelmessauflösung; ihre Beziehung zur Zeitabweichung und zu einem Auflösungswert hängt von Rauschtyp und Auswerteverfahren ab. TDEV beziehungsweise eine direkt aus den Zeitphasenwerten bestimmte Statistik ergänzt die ADEV daher sinnvoll.
 
 Die gezeigten ADEV-Werte fallen ungefähr mit $1/\tau$. Das ist mit weißem Phasenrauschen vereinbar, belegt aber weder dessen alleinige Ursache noch das Fehlen langsamer Drift. Im neueren Protokoll sinkt der Mittelwert über die gezeigte Messreihe von etwa $2556\text{ ps}$ auf etwa $2475\text{ ps}$; diese Änderung ist getrennt von der kurzfristigen Streuung zu betrachten. Die vom Nutzer beobachtete thermische Einschwingphase ist ein plausibler Ansatzpunkt für weitere Untersuchungen.
 
@@ -1140,13 +1140,13 @@ Um den strengen Falsifikationskriterien des Projekts gerecht zu werden, wird die
 * **Zentrale Kreuzkorrelation:** Ein zentraler Server gleicht die Ereignisse aller Standorte ab. Wenn ein Ereignis zeitversetzt ($\Delta t \le d/c$, z. B. $\approx 2,3\text{ ms}$ bei 700 km Abstand) an mehreren Standorten auftritt, werden gezielt die Rohdatenschnipsel dieser Sekunden angefordert.
 * **Vorteil der Skalierung:** Durch den standortübergreifenden Vergleich lassen sich lokale technische Störungen (Umwelt, Thermik, Netzeffekte) von potenziell raumzeitlich kohärenten Signalen trennen – genau der entscheidende Diskriminator für die physikalische Falsifikation.
 
-- **Quelle:** [KI-Beiträge](https://github.com/WegaLink/Spacetime-Dynamics/raw/refs/heads/main/documentation/ai/A%20-%20Amateur/Diskussion%20zu%20Systemverbesserungen/Methodik%212/)
+- **Quelle:** [KI-Beiträge](https://github.com/WegaLink/Spacetime-Dynamics/raw/refs/heads/main/documentation/ai/A%20-%20Amateur/Diskussion%20zu%20Systemverbesserungen/Methodik%2012/)
 - **Prüfbarkeit:** direkt messbar
 - **Technische Konsequenz:** derzeit keine unmittelbare Änderung am Messaufbau
 - **Offene Prüfung:** derzeit keine offene Prüfung
 - **Status:** Impuls dokumentiert
 ### Methodik 13
-- **Datum:** 2026-11-04
+- **Datum:** 2026-12-05
 - **Frage:** Wie können die 120 MS/s Messdaten in WaveForms zu einer Phasendifferenz zwischen Channel 1 und 2 mit einem 1 ms Zyklus verarbeitet werden? Wie sieht ein Script in WaveForms aus, welches diese Phasendifferenz in eine Datei schreibt?
 - **Antwort / Impuls:**
 
@@ -1476,7 +1476,7 @@ var F0 = 10e6
 dphi / (-2 * PI * F0)
 
 ```
-- **Quelle:** [KI-Beiträge](https://github.com/WegaLink/Spacetime-Dynamics/raw/refs/heads/main/documentation/ai/A%20-%20Amateur/Diskussion%20zu%20Systemverbesserungen/Methodik%213/)
+- **Quelle:** [KI-Beiträge](https://github.com/WegaLink/Spacetime-Dynamics/raw/refs/heads/main/documentation/ai/A%20-%20Amateur/Diskussion%20zu%20Systemverbesserungen/Methodik%2013/)
 - **Prüfbarkeit:** direkt messbar
 - **Technische Konsequenz:** derzeit keine unmittelbare Änderung am Messaufbau
 - **Offene Prüfung:** derzeit keine offene Prüfung
@@ -1485,7 +1485,7 @@ dphi / (-2 * PI * F0)
 - **Datum:** 2026-12-05
 - **Frage:** Wie kann das WaveForms Script zur Phasendifferenz um eine Visualisierung ähnlich der Darstellung von Messsignalen im Vorängersystem von 2021 erweitert werden?
 - **Antwort / Impuls:** ausstehend
-- **Quelle:** [KI-Beiträge](https://github.com/WegaLink/Spacetime-Dynamics/raw/refs/heads/main/documentation/ai/A%20-%20Amateur/Diskussion%20zu%20Systemverbesserungen/Methodik%214/)
+- **Quelle:** [KI-Beiträge](https://github.com/WegaLink/Spacetime-Dynamics/raw/refs/heads/main/documentation/ai/A%20-%20Amateur/Diskussion%20zu%20Systemverbesserungen/Methodik%2014/)
 - **Prüfbarkeit:** direkt messbar
 - **Technische Konsequenz:** derzeit keine unmittelbare Änderung am Messaufbau
 - **Offene Prüfung:** derzeit keine offene Prüfung
