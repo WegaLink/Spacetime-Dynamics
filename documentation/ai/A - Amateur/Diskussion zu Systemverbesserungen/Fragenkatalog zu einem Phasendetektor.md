@@ -1476,6 +1476,61 @@ var F0 = 10e6
 dphi / (-2 * PI * F0)
 
 ```
+Die Laufzeit des Scripts auf dem Eclypse Z7 ARM Prozessor konnte durch das Entrollen der inneren Schleife um etwa 60% verbessert werden, wodurch gleichzeitig vorherige Stabilitätsprobleme vermutlich mit dem JavaScript GC vermieden wurden. Dadurch war es möglich, auch größere Sample-Blöcke von 60, 120 bis hin zu 240 kS/s einzustellen. Mit 240 kS/s war die Speichergrenze auf dem Eclypse Z7 SDR ZMOD erreicht. In den statistischen Werten (ADEV, mittlere Schrittweite) zeigte sich ein Optimum bei 120 kS/s. Eine weitere Verbesserung, insbesondere bei der mittleren Schrittweite konnte mit einem Hann-Fenster erreicht werden. Das optimierte Script:
+
+```javascript
+// Einmalig vorberechnete Koeffizienten für SPP = 12 (30°-Schritte)
+var c1 = 0.8660254037844386; // cos(30°)
+var c2 = 0.5;                // cos(60°)
+var s1 = 0.5;                // sin(30°)
+var s2 = 0.8660254037844386; // sin(60°)
+
+var data1 = Scope.Channel1.getData();
+var data2 = Scope.Channel2.getData();
+var limit = floor(data1.length / 12) * 12;
+
+// Hann-Fenster voraus berechnen:
+if (typeof w === "undefined" || w.length !== limit) {
+    w = new Array(limit);
+    var factor = 2.0 * PI / limit;
+    for (var n = 0; n < limit; n++) {
+        w[n] = 0.5 * (1.0 - cos(factor * n));
+    }
+}
+
+// 12 lokale Akkumulatoren pro Kanal (deutlich schneller als Arrays in JS)
+var a0=0, a1=0, a2=0, a3=0, a4=0, a5=0, a6=0, a7=0, a8=0, a9=0, a10=0, a11=0;
+var b0=0, b1=0, b2=0, b3=0, b4=0, b5=0, b6=0, b7=0, b8=0, b9=0, b10=0, b11=0;
+
+for (var i = 0; i < limit; i += 12) {
+    a0 += data1[i] * w[i];        b0 += data2[i] * w[i];
+    a1 += data1[i+1] * w[i+1];    b1 += data2[i+1] * w[i+1];
+    a2 += data1[i+2] * w[i+2];    b2 += data2[i+2] * w[i+2];
+    a3 += data1[i+3] * w[i+3];    b3 += data2[i+3] * w[i+3];
+    a4 += data1[i+4] * w[i+4];    b4 += data2[i+4] * w[i+4];
+    a5 += data1[i+5] * w[i+5];    b5 += data2[i+5] * w[i+5];
+    a6 += data1[i+6] * w[i+6];    b6 += data2[i+6] * w[i+6];
+    a7 += data1[i+7] * w[i+7];    b7 += data2[i+7] * w[i+7];
+    a8 += data1[i+8] * w[i+8];    b8 += data2[i+8] * w[i+8];
+    a9 += data1[i+9] * w[i+9];    b9 += data2[i+9] * w[i+9];
+    a10 += data1[i+10] * w[i+10]; b10 += data2[i+10] * w[i+10];
+    a11 += data1[i+11] * w[i+11];  b11 += data2[i+11] * w[i+11];
+}
+
+// Exakte DFT für Bin 1 (10 MHz) unter Ausnutzung der Symmetrien
+var C1 = (a0 - a6) + c1 * (a1 - a5 - a7 + a11) + c2 * (a2 - a4 - a8 + a10);
+var S1 = (a3 - a9) + s1 * (a1 + a5 - a7 - a11) + s2 * (a2 + a4 - a8 - a10);
+
+var C2 = (b0 - b6) + c1 * (b1 - b5 - b7 + b11) + c2 * (b2 - b4 - b8 + b10);
+var S2 = (b3 - b9) + s1 * (b1 + b5 - b7 - b11) + s2 * (b2 + b4 - b8 - b10);
+
+var re = C1 * C2 + S1 * S2;
+var im = C1 * S2 - S1 * C2;
+var dphi = atan2(im, re);
+
+dphi / (-2 * PI * 10e6);
+```
+
 - **Quelle:** [KI-Beiträge](https://github.com/WegaLink/Spacetime-Dynamics/raw/refs/heads/main/documentation/ai/A%20-%20Amateur/Diskussion%20zu%20Systemverbesserungen/Methodik%2013/)
 - **Prüfbarkeit:** direkt messbar
 - **Technische Konsequenz:** derzeit keine unmittelbare Änderung am Messaufbau
