@@ -1530,8 +1530,33 @@ var dphi = atan2(im, re);
 
 dphi / (-2 * PI * 10e6);
 ```
+---
 
-- **Quelle:** [KI-Beiträge](https://github.com/WegaLink/Spacetime-Dynamics/raw/refs/heads/main/documentation/ai/A%20-%20Amateur/Diskussion%20zu%20Systemverbesserungen/Methodik%2013/)
+### Methodik 13-1: Ursachenanalyse und Kompensationsansätze für Messwertschwankungen im Phasendetektor
+
+Im Rahmen der systematischen Untersuchung der Messwertschwankungen innerhalb eines 4096er CLUSTERs (welche aktuell bei etwa **2.5 ps** liegen, verglichen mit der mittleren Hardware-Schrittweite von ca. **0.15 ps**) wurden durch das Team aus Mensch und den 12 KIs folgende Kernaspekte und Ursachen erarbeitet sowie Lösungsansätze zur Verbesserung definiert:
+
+#### 1. Identifizierte Ursachen der Messwertschwankungen (2.5 ps vs. 0.15 ps)
+* **Thermisches und elektronisches Rauschen des analogen Frontends:** 
+  Das Signal-Rausch-Verhältnis (SNR) der analogen Eingänge des SDR (Eclypse Z7 / ZMOD bei 0.8 Vpp) führt zu Amplitudenrauschen. Durch eine endliche Slew-Rate der 10-MHz-Sinussignale wird dieses Amplitudenrauschen direkt in Phasen- bzw. Zeit-Jitter übersetzt ($\Delta t = \Delta V / \text{Slew-Rate}$).
+* **Clock-Jitter und Phasenrauschen:** 
+  Beiträge vom GPSDO (Referenzoszillator) sowie der internen Taktverteilung und dem Sampling-Takt (120 MS/s) des ZMOD-Moduls tragen maßgeblich zum Kurzzeit-Jitter bei.
+* **Numerische Quantisierung und DSP-Algorithmen:** 
+  Rundungsfehler bei trigonometrischen Berechnungen, Interpolationsschritten oder Fensterungsfunktionen (Hann-Fenster) innerhalb der Software-Auswertung (WaveForms / Skripte) erzeugen ein künstliches Rauschen im Bereich weniger LSBs, das die Hardware-Auflösung (0.15 ps) überlagert.
+* **Fehlende Kohärenz / Asynchronizität:** 
+  Obwohl das Verhältnis von 10 MHz zu 120 MS/s nominell ganzzahlig (1:12) ist, laufen Oszillator und ADC-Takt in der Hardware asynchron (keine direkte PLL-Verriegelung des FPGA-Abtasttakts an den GPSDO), wodurch systematische Restschwebungen und Phasen-Drifts entstehen.
+
+#### 2. Mögliche Kompensationsansätze und Optimierungen
+* **Optimierte Digitale Signalverarbeitung (DSP / DDC):**
+  Einsatz einer kohärenten Digital Down Conversion (DDC) anstelle einfacher zeitdiskreter Peak- oder Nulldurchgangserkennungen. Schmalbandige FIR-Filter im FPGA oder in der Nachverarbeitung können das hochfrequente Rauschen des 4096er Clusters drastisch reduzieren.
+* **Differentielle Messanordnung (Referenzkanal):**
+  Nutzen eines zweiten Eingangskanals als Gleichtakt-Referenz ($\Delta\text{Phase} = \text{Ch1} - \text{Ch2}$), um gemeinsame Störeinflüsse (Versorgungsspannungs-Rauschen, thermische Drifts der Zuleitungen) effektiv herauszurechnen.
+* **Hardware-Umgebung und Sensorik einbinden:**
+  Aktivierung und Auswertung der bislang als `NaN` gelisteten Umweltsensoren (Temperatur des Z7, der Kanäle und des GPSDO, Luftdruck, Luftfeuchtigkeit), um thermisch bedingte Laufzeitdrifts im Korrekturalgorithmus dynamisch zu kompensieren.
+
+--- 
+
+- **Quelle:** [KI-Beiträge](https://github.com/WegaLink/Spacetime-Dynamics/raw/refs/heads/main/documentation/ai/A%20-%20Amateur/Diskussion%20zu%20Systemverbesserungen/Methodik%2013/) [Messwertschwankungen](https://github.com/WegaLink/Spacetime-Dynamics/raw/refs/heads/main/documentation/ai/A%20-%20Amateur/Diskussion%20zu%20Systemverbesserungen/Methodik%2013-1/)
 - **Prüfbarkeit:** direkt messbar
 - **Technische Konsequenz:** derzeit keine unmittelbare Änderung am Messaufbau
 - **Offene Prüfung:** derzeit keine offene Prüfung
