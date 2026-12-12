@@ -1476,7 +1476,7 @@ var F0 = 10e6
 dphi / (-2 * PI * F0)
 
 ```
-Die Laufzeit des Scripts auf dem Eclypse Z7 ARM Prozessor konnte durch das Entrollen der inneren Schleife um etwa 60% verbessert werden, wodurch gleichzeitig vorherige Stabilitätsprobleme vermutlich mit dem JavaScript GC vermieden wurden. Dadurch war es möglich, auch größere Sample-Blöcke von 60, 120 bis hin zu 240 kS/s einzustellen. Mit 240 kS/s war die Speichergrenze auf dem Eclypse Z7 SDR ZMOD erreicht. In den statistischen Werten (ADEV, mittlere Schrittweite) zeigte sich ein Optimum bei 120 kS/s. Eine weitere Verbesserung, insbesondere bei der mittleren Schrittweite konnte mit einem Hann-Fenster erreicht werden. Das optimierte Script:
+Die Laufzeit des Scripts auf dem Eclypse Z7 ARM Prozessor konnte durch das Entrollen der inneren Schleife um etwa 60% verbessert werden, wodurch gleichzeitig vorherige Stabilitätsprobleme vermutlich mit dem JavaScript GC vermieden wurden. Dadurch war es möglich, auch größere Sample-Blöcke von 60, 120 bis hin zu 240 kSample einzustellen. Mit 240 kSample war die Speichergrenze auf dem Eclypse Z7 SDR ZMOD erreicht. In den statistischen Werten (ADEV, mittlere Schrittweite) zeigte sich ein Optimum bei 120 kSample. Eine weitere Verbesserung, insbesondere bei der mittleren Schrittweite konnte mit einem Hann-Fenster erreicht werden. Das optimierte Script:
 
 ```javascript
 // Einmalig vorberechnete Koeffizienten für SPP = 12 (30°-Schritte)
@@ -1555,6 +1555,9 @@ Im Rahmen der systematischen Untersuchung der Messwertschwankungen innerhalb ein
   Aktivierung und Auswertung der bislang als `NaN` gelisteten Umweltsensoren (Temperatur des Z7, der Kanäle und des GPSDO, Luftdruck, Luftfeuchtigkeit), um thermisch bedingte Laufzeitdrifts im Korrekturalgorithmus dynamisch zu kompensieren.
 
 --- 
+
+Obige Analyse des Teams ergab deutliche Hinweise, dass die Ursachen der verbliebenen Schwankungen in Gerätekanälen und Umweltkanälen zu suchen sind. Für die Kompensation kann dennoch gezielt nach Verbesserungen auch auf der algorithmischen Seite gesucht werden. Diese Modifikationen werden danach beurteilt, ob sie für den aktuellen konkreten Zustand bei Messwertschwankungen und mittlerer Schrittweite (derzeit 2.5 ps/0.15 ps) eine signifikante Verbesserung erreichen können:
+
 
 - **Quelle:** [KI-Beiträge](https://github.com/WegaLink/Spacetime-Dynamics/raw/refs/heads/main/documentation/ai/A%20-%20Amateur/Diskussion%20zu%20Systemverbesserungen/Methodik%2013/) [Messwertschwankungen](https://github.com/WegaLink/Spacetime-Dynamics/raw/refs/heads/main/documentation/ai/A%20-%20Amateur/Diskussion%20zu%20Systemverbesserungen/Methodik%2013-1/)
 - **Prüfbarkeit:** direkt messbar
