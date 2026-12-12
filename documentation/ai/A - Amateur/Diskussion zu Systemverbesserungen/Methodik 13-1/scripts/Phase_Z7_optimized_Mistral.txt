@@ -1,0 +1,76 @@
+// Ersatz für Phase_Z7_optimized.txt; Rückgabe in Sekunden
+var x = Scope.Channel1.getData();
+var y = Scope.Channel2.getData();
+var N = floor(Math.min(x.length, y.length) / 12) * 12;
+function solve3(M, v) {
+    var A = [
+        [M[0], M[1], M[2], v[0]],
+        [M[1], M[3], M[4], v[1]],
+        [M[2], M[4], M[5], v[2]]
+    ];
+    for (var j = 0; j < 3; j++) {
+        var p = j;
+        for (var r = j + 1; r < 3; r++)
+            if (Math.abs(A[r][j]) > Math.abs(A[p][j])) p = r;
+        if (Math.abs(A[p][j]) < 1e-20) return null;
+        var tmp = A[j]; A[j] = A[p]; A[p] = tmp;
+        var q = A[j][j];
+        for (var k = j; k < 4; k++) A[j][k] /= q;
+        for (r = 0; r < 3; r++) if (r !== j) {
+            q = A[r][j];
+            for (k = j; k < 4; k++) A[r][k] -= q * A[j][k];
+        }
+    }
+    return [A[0][3], A[1][3], A[2][3]];
+}
+function fit(omega) {
+    var m = [0,0,0,0,0,0];
+    var vx = [0,0,0], vy = [0,0,0];
+    var energy = 0;
+    for (var n = 0; n < N; n++) {
+        var w = 0.5 * (1 - cos(2 * PI * n / N));
+        var c = cos(omega * n), s = sin(omega * n);
+        m[0] += w;     m[1] += w*c;   m[2] += w*s;
+        m[3] += w*c*c; m[4] += w*c*s; m[5] += w*s*s;
+        vx[0] += w*x[n]; vx[1] += w*x[n]*c; vx[2] += w*x[n]*s;
+        vy[0] += w*y[n]; vy[1] += w*y[n]*c; vy[2] += w*y[n]*s;
+        energy += w*(x[n]*x[n] + y[n]*y[n]);
+    }
+    var px = solve3(m, vx), py = solve3(m, vy);
+    if (px === null || py === null) return null;
+    var score = energy;
+    for (var j = 0; j < 3; j++) score -= px[j]*vx[j] + py[j]*vy[j];
+    return {cost: score, p: px, q: py};
+}
+var answer = 0/0;
+if (N >= 12) {
+    var center = 2 * PI / 12;
+    var half = PI / N;
+    // Grobes Raster, danach lokale Intervallhalbierung.
+    var bestW = center, best = null;
+    var grid = 16;
+    for (var g = 0; g <= grid; g++) {
+        var om = center - half + 2*half*g/grid;
+        var z = fit(om);
+        if (z !== null && (best === null || z.cost < best.cost)) {
+            best = z; bestW = om;
+        }
+    }
+    var step = 2*half/grid;
+    for (var it = 0; it < 16 && best !== null; it++) {
+        var left = Math.max(center-half, bestW-step);
+        var right = Math.min(center+half, bestW+step);
+        var fl = fit(left), fr = fit(right);
+        if (fl !== null && fl.cost < best.cost) { best = fl; bestW = left; }
+        if (fr !== null && fr.cost < best.cost) { best = fr; bestW = right; }
+        step *= 0.5;
+    }
+    if (best !== null) {
+        var a1 = best.p[1], b1 = best.p[2];
+        var a2 = best.q[1], b2 = best.q[2];
+        var re = a1*a2 + b1*b2, im = a1*b2 - b1*a2;
+        if (re !== 0 || im !== 0)
+            answer = atan2(im, re) / (-2 * PI * 10e6);
+    }
+}
+answer;

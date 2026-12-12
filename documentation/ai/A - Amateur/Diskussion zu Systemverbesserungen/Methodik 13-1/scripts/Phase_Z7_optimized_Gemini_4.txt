@@ -1,0 +1,71 @@
+// Einmalig vorberechnete Koeffizienten für SPP = 12 (30°-Schritte)
+var c1 = 0.8660254037844386; // cos(30°)
+var c2 = 0.5;                // cos(60°)
+var s1 = 0.5;                // sin(30°)
+var s2 = 0.8660254037844386; // sin(60°)
+
+var data1 = Scope.Channel1.getData();
+var data2 = Scope.Channel2.getData();
+var totalLen = floor(data1.length / 12) * 12;
+
+// WICHTIG: Segmentierung für Jitter-Reduktion (z.B. Blöcke à 100 Perioden = 1200 Samples)
+// Das reduziert die empfindlichkeit gegenüber asynchroner Fensterung drastisch,
+// ohne echte physikalische Dynamiken (kein Detrending) zu verfälschen.
+var blockSize = 1200; // Muss ein Vielfaches von 12 sein
+var numBlocks = floor(totalLen / blockSize);
+
+// Hann-Fenster für einen Block voraus berechnen:
+if (typeof wBlock === "undefined" || wBlock.length !== blockSize) {
+    wBlock = new Array(blockSize);
+    var factor = 2.0 * PI / blockSize;
+    for (var n = 0; n < blockSize; n++) {
+        wBlock[n] = 0.5 * (1.0 - cos(factor * n));
+    }
+}
+
+var sumDphi = 0;
+var validCount = 0;
+
+for (var b = 0; b < numBlocks; b++) {
+    var offset = b * blockSize;
+    
+    var a0=0, a1=0, a2=0, a3=0, a4=0, a5=0, a6=0, a7=0, a8=0, a9=0, a10=0, a11=0;
+    var b0=0, b1=0, b2=0, b3=0, b4=0, b5=0, b6=0, b7=0, b8=0, b9=0, b10=0, b11=0;
+    
+    for (var i = 0; i < blockSize; i += 12) {
+        var idx = offset + i;
+        var wi = wBlock[i];
+        
+        a0 += data1[idx] * wi;        b0 += data2[idx] * wi;
+        a1 += data1[idx+1] * wBlock[i+1];    b1 += data2[idx+1] * wBlock[i+1];
+        a2 += data1[idx+2] * wBlock[i+2];    b2 += data2[idx+2] * wBlock[i+2];
+        a3 += data1[idx+3] * wBlock[i+3];    b3 += data2[idx+3] * wBlock[i+3];
+        a4 += data1[idx+4] * wBlock[i+4];    b4 += data2[idx+4] * wBlock[i+4];
+        a5 += data1[idx+5] * wBlock[i+5];    b5 += data2[idx+5] * wBlock[i+5];
+        a6 += data1[idx+6] * wBlock[i+6];    b6 += data2[idx+6] * wBlock[i+6];
+        a7 += data1[idx+7] * wBlock[i+7];    b7 += data2[idx+7] * wBlock[i+7];
+        a8 += data1[idx+8] * wBlock[i+8];    b8 += data2[idx+8] * wBlock[i+8];
+        a9 += data1[idx+9] * wBlock[i+9];    b9 += data2[idx+9] * wBlock[i+9];
+        a10 += data1[idx+10] * wBlock[i+10]; b10 += data2[idx+10] * wBlock[i+10];
+        a11 += data1[idx+11] * wBlock[i+11]; b11 += data2[idx+11] * wBlock[i+11];
+    }
+
+    // Exakte DFT für Bin 1 (10 MHz) pro Block
+    var C1 = (a0 - a6) + c1 * (a1 - a5 - a7 + a11) + c2 * (a2 - a4 - a8 + a10);
+    var S1 = (a3 - a9) + s1 * (a1 + a5 - a7 - a11) + s2 * (a2 + a4 - a8 - a10);
+
+    var C2 = (b0 - b6) + c1 * (b1 - b5 - b7 + b11) + c2 * (b2 - b4 - b8 + b10);
+    var S2 = (b3 - b9) + s1 * (b1 + b5 - b7 - b11) + s2 * (b2 + b4 - b8 - b10);
+
+    var re = C1 * C2 + S1 * S2;
+    var im = C1 * S2 - S1 * C2;
+    var dphi = atan2(im, re);
+    
+    sumDphi += dphi;
+    validCount++;
+}
+
+// Mittelwert über alle Segmente bilden, um den asynchronen Jitter zu dämpfen
+var meanDphi = sumDphi / validCount;
+
+meanDphi / (-2 * PI * 10e6);
