@@ -1,5 +1,20 @@
+--- START --- Setup: GPSDO ChC/A an SDR Ch1/2, 0.8Vpp, Hann-Fenster, Segmentierung, Normalisierung, GPT-6 | PERIODS=20000 | CLUSTER=4096
+2026-12-22T18:00:45.449Z  mean=2544.4 ps  span=3.4 ps  tau0=336.26 ms  blocks/s=3.0 meas=212.1 ms
+2026-12-22T18:23:42.786Z  mean=2544.3 ps  span=2.6 ps  tau0=335.43 ms  blocks/s=3.0 meas=211.7 ms
+2026-12-22T18:46:36.698Z  mean=2544.2 ps  span=3.7 ps  tau0=337.43 ms  blocks/s=3.0 meas=212.5 ms
+2026-12-22T19:09:38.821Z  mean=2546.2 ps  span=3.6 ps  tau0=340.76 ms  blocks/s=3.0 meas=214.1 ms
+2026-12-22T19:32:54.581Z  mean=2545.3 ps  span=4.0 ps  tau0=335.71 ms  blocks/s=3.0 meas=211.8 ms
+2026-12-22T19:55:49.647Z  mean=2548.6 ps  span=6.0 ps  tau0=338.06 ms  blocks/s=3.0 meas=213.1 ms
+2026-12-22T20:18:54.341Z  mean=2547.4 ps  span=4.4 ps  tau0=338.37 ms  blocks/s=3.0 meas=213.1 ms
 
 utc,tau0_s,mean_ps,min_ps,max_ps,mean_step_ps,adev_1tau0,adev_4tau0,adev_16tau0,adev_64tau0,adev_256tau0,adev_1024tau0,block_events,cluster_event,temp_z7_c,temp_ch1_c,temp_ch2_c,temp_gpsdo_c,pressure_hpa,humidity_%,air_iaq,linacc_x_ms2,linacc_y_ms2,linacc_z_ms2,magnet_x_ut,magnet_y_ut,magnet_z_ut
+2026-12-22T18:00:45.449Z,0.336261,2544.36,2542.35,2545.72,0.315,1.466e-12,3.716e-13,9.400e-14,2.451e-14,8.122e-15,3.201e-15,0,0,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+2026-12-22T18:23:42.786Z,0.335430,2544.34,2542.95,2545.58,0.321,1.498e-12,3.836e-13,9.626e-14,2.576e-14,7.626e-15,1.996e-15,0,0,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+2026-12-22T18:46:36.698Z,0.337432,2544.21,2542.36,2546.03,0.334,1.562e-12,3.968e-13,9.905e-14,2.567e-14,8.489e-15,2.222e-15,0,0,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+2026-12-22T19:09:38.821Z,0.340761,2546.24,2544.31,2547.96,0.325,1.496e-12,3.817e-13,9.688e-14,2.635e-14,7.496e-15,4.806e-15,0,0,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+2026-12-22T19:32:54.581Z,0.335709,2545.31,2543.33,2547.32,0.329,1.521e-12,3.828e-13,9.668e-14,2.504e-14,8.059e-15,2.673e-15,0,0,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+2026-12-22T19:55:49.647Z,0.338059,2548.65,2544.75,2550.79,0.331,1.543e-12,3.870e-13,9.831e-14,2.590e-14,8.824e-15,4.515e-15,0,0,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+2026-12-22T20:18:54.341Z,0.338374,2547.37,2544.77,2549.13,0.333,1.530e-12,3.891e-13,9.716e-14,2.542e-14,7.889e-15,2.907e-15,0,0,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN
 
-span:  ps
-avg step:  fs
+span: 2.6-6.0 ps
+avg step: 326 fs

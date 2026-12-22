@@ -1,3 +1,4 @@
+// Quen 4 Max
 // Einmalig vorberechnete Koeffizienten für SPP = 12 (30°-Schritte)
 var c1 = 0.8660254037844386; // cos(30°)
 var c2 = 0.5;                // cos(60°)
