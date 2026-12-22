@@ -1,0 +1,5 @@
+
+utc,tau0_s,mean_ps,min_ps,max_ps,mean_step_ps,adev_1tau0,adev_4tau0,adev_16tau0,adev_64tau0,adev_256tau0,adev_1024tau0,block_events,cluster_event,temp_z7_c,temp_ch1_c,temp_ch2_c,temp_gpsdo_c,pressure_hpa,humidity_%,air_iaq,linacc_x_ms2,linacc_y_ms2,linacc_z_ms2,magnet_x_ut,magnet_y_ut,magnet_z_ut
+
+span:  ps
+avg step:  fs

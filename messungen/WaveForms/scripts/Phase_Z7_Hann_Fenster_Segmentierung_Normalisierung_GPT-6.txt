@@ -1,0 +1,73 @@
+// GPT-6
+// ==========================================
+// ERWEITERTER ALGORITHMUS FÜR METHODIK 13
+// Optimierung der Phasenauflösung ohne Detrending
+// ==========================================
+
+var c1 = 0.8660254037844386; // cos(30°)
+var c2 = 0.5;                // cos(60°)
+var s1 = 0.5;                // sin(30°)
+var s2 = 0.8660254037844386; // sin(60°)
+
+var data1 = Scope.Channel1.getData();
+var data2 = Scope.Channel2.getData();
+var totalLength = Math.min(data1.length, data2.length);
+var limit = floor(totalLength / 12) * 12;
+
+// Hann-Fenster vorausberechnen
+if (typeof w === "undefined" || w.length !== limit) {
+    w = new Array(limit);
+    var factor = 2.0 * PI / limit;
+    for (var n = 0; n < limit; n++) {
+        w[n] = 0.5 * (1.0 - cos(factor * n));
+    }
+}
+
+// Segmentierung für Sub-Block-Mittelung zur Reduzierung des ADC-Jitters
+var numSegments = 4;
+var segSize = floor(limit / (numSegments * 12)) * 12;
+var accumulatedDPhi = 0;
+
+for (var seg = 0; seg < numSegments; seg++) {
+    var offset = seg * segSize;
+    var a0=0,a1=0,a2=0,a3=0,a4=0,a5=0,a6=0,a7=0,a8=0,a9=0,a10=0,a11=0;
+    var b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0,b7=0,b8=0,b9=0,b10=0,b11=0;
+
+    for (var i = 0; i < segSize; i += 12) {
+        var idx = offset + i;
+        var w_val = w[idx]; // Lokales Fenstergewicht
+        
+        a0 += data1[idx]   * w_val; a1 += data1[idx+1] * w[idx+1];
+        a2 += data1[idx+2] * w[idx+2]; a3 += data1[idx+3] * w[idx+3];
+        a4 += data1[idx+4] * w[idx+4]; a5 += data1[idx+5] * w[idx+5];
+        a6 += data1[idx+6] * w[idx+6]; a7 += data1[idx+7] * w[idx+7];
+        a8 += data1[idx+8] * w[idx+8]; a9 += data1[idx+9] * w[idx+9];
+        a10 += data1[idx+10]* w[idx+10]; a11 += data1[idx+11]* w[idx+11];
+
+        b0 += data2[idx]   * w_val; b1 += data2[idx+1] * w[idx+1];
+        b2 += data2[idx+2] * w[idx+2]; b3 += data2[idx+3] * w[idx+3];
+        b4 += data2[idx+4] * w[idx+4]; b5 += data2[idx+5] * w[idx+5];
+        b6 += data2[idx+6] * w[idx+6]; b7 += data2[idx+7] * w[idx+7];
+        b8 += data2[idx+8] * w[idx+8]; b9 += data2[idx+9] * w[idx+9];
+        b10 += data2[idx+10]* w[idx+10]; b11 += data2[idx+11]* w[idx+11];
+    }
+
+    var C1 = (a0 - a6) + c1 * (a1 - a5 - a7 + a11) + c2 * (a2 - a4 - a8 + a10);
+    var S1 = (a3 - a9) + s1 * (a1 + a5 - a7 - a11) + s2 * (a2 + a4 - a8 - a10);
+
+    var C2 = (b0 - b6) + c1 * (b1 - b5 - b7 + b11) + c2 * (b2 - b4 - b8 + b10);
+    var S2 = (b3 - b9) + s1 * (b1 + b5 - b7 - b11) + s2 * (b2 + b4 - b8 - b10);
+
+    // Amplituden-Normalisierung (Kompensation von Kanal-Asymmetrien)
+    var amp1 = sqrt(C1 * C1 + S1 * S1);
+    var amp2 = sqrt(C2 * C2 + S2 * S2);
+    if (amp1 > 0) { C1 /= amp1; S1 /= amp1; }
+    if (amp2 > 0) { C2 /= amp2; S2 /= amp2; }
+
+    var re = C1 * C2 + S1 * S2;
+    var im = C1 * S2 - S1 * C2;
+    accumulatedDPhi += atan2(im, re);
+}
+
+var avgDPhi = accumulatedDPhi / numSegments;
+avgDPhi / (-2 * PI * 10e6);

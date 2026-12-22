@@ -1,0 +1,34 @@
+--- START --- Setup: GPSDO ChC/A an SDR Ch1/2, 0.8Vpp, Gemeinsamer Frequenzfit, MiniMax M4 | Einzelschritt
+
+Script hat die Eclypse Z7 SDR Ressourcen überfordert und WaveForms beim Dauertest zum Absturz gebracht.
+
+Eine grobe Abschätzung der Eigenschaften des Algorithmus erfolgt daher aus Messwerten im Einzelschritt:
+tau0 ca. 3 sec.
+
+delay [ps] step [fs]
+2540.542 
+2540.332    210
+2540.768    436
+2540.561    207
+2540.462     99
+2540.498     36
+2540.231    267
+2540.490    259
+2540.076    414
+2540.335    259
+2540.339      4
+2540.463    124
+2540.255    208
+2540.179     76
+2540.390    211
+2540.428     38
+2540.284    144
+2540.181    103
+2540.354    173
+2540.427     73
+2540.287    140
+
+min: 2540.076 ps
+max: 2540.768 ps
+span:   0.692 ps
+avg step: 174 fs

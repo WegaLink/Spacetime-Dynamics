@@ -1,0 +1,26 @@
+--- START --- Setup: GPSDO ChC/A an SDR Ch1/2, 0.8Vpp, Flat Top/Hann-Kompaktfenster, Grok 4.7 | PERIODS=20000 | CLUSTER=4096
+2026-12-20T20:55:58.094Z  mean=2592.6 ps  span=47.0 ps  tau0=237.24 ms  blocks/s=4.2 meas=165.8 ms
+2026-12-20T21:12:09.845Z  mean=2591.6 ps  span=46.7 ps  tau0=235.18 ms  blocks/s=4.2 meas=164.3 ms
+2026-12-20T21:28:13.128Z  mean=2590.5 ps  span=47.0 ps  tau0=234.98 ms  blocks/s=4.2 meas=164.1 ms
+2026-12-20T21:44:15.598Z  mean=2589.8 ps  span=46.7 ps  tau0=235.60 ms  blocks/s=4.2 meas=164.5 ms
+2026-12-20T22:00:20.628Z  mean=2590.0 ps  span=46.6 ps  tau0=236.07 ms  blocks/s=4.2 meas=164.7 ms
+2026-12-20T22:16:27.576Z  mean=2589.5 ps  span=46.7 ps  tau0=235.08 ms  blocks/s=4.2 meas=164.2 ms
+2026-12-20T22:32:30.457Z  mean=2588.1 ps  span=47.8 ps  tau0=237.14 ms  blocks/s=4.2 meas=165.4 ms
+2026-12-20T22:48:41.783Z  mean=2588.5 ps  span=47.3 ps  tau0=236.58 ms  blocks/s=4.2 meas=165.2 ms
+2026-12-20T23:04:50.832Z  mean=2591.0 ps  span=45.9 ps  tau0=236.24 ms  blocks/s=4.2 meas=164.9 ms
+2026-12-20T23:20:58.464Z  mean=2590.8 ps  span=46.2 ps  tau0=236.35 ms  blocks/s=4.2 meas=165.1 ms
+
+utc,tau0_s,mean_ps,min_ps,max_ps,mean_step_ps,adev_1tau0,adev_4tau0,adev_16tau0,adev_64tau0,adev_256tau0,adev_1024tau0,block_events,cluster_event,temp_z7_c,temp_ch1_c,temp_ch2_c,temp_gpsdo_c,pressure_hpa,humidity_%,air_iaq,linacc_x_ms2,linacc_y_ms2,linacc_z_ms2,magnet_x_ut,magnet_y_ut,magnet_z_ut
+2026-12-20T20:55:58.094Z,0.237243,2592.62,2568.42,2615.41,14.988,9.529e-11,2.360e-11,5.968e-12,1.479e-12,3.761e-13,9.523e-14,0,0,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+2026-12-20T21:12:09.845Z,0.235176,2591.62,2567.83,2614.48,15.172,9.755e-11,2.423e-11,6.117e-12,1.507e-12,3.789e-13,9.260e-14,0,0,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+2026-12-20T21:28:13.128Z,0.234977,2590.53,2566.35,2613.39,15.253,9.709e-11,2.444e-11,6.075e-12,1.523e-12,3.684e-13,9.566e-14,0,0,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+2026-12-20T21:44:15.598Z,0.235602,2589.79,2565.52,2612.27,15.308,9.772e-11,2.395e-11,6.058e-12,1.482e-12,3.732e-13,9.345e-14,0,0,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+2026-12-20T22:00:20.628Z,0.236071,2589.98,2565.91,2612.53,15.005,9.476e-11,2.399e-11,6.100e-12,1.478e-12,3.812e-13,9.449e-14,0,0,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+2026-12-20T22:16:27.576Z,0.235076,2589.48,2565.46,2612.20,15.122,9.586e-11,2.444e-11,6.118e-12,1.521e-12,3.780e-13,9.373e-14,0,0,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+2026-12-20T22:32:30.457Z,0.237140,2588.06,2564.03,2611.86,15.215,9.656e-11,2.443e-11,6.072e-12,1.498e-12,3.678e-13,9.367e-14,0,0,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+2026-12-20T22:48:41.783Z,0.236583,2588.45,2564.79,2612.13,14.896,9.460e-11,2.361e-11,6.046e-12,1.484e-12,3.732e-13,9.470e-14,0,0,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+2026-12-20T23:04:50.832Z,0.236237,2591.04,2567.27,2613.22,14.702,9.326e-11,2.342e-11,5.879e-12,1.437e-12,3.732e-13,9.264e-14,0,0,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+2026-12-20T23:20:58.464Z,0.236354,2590.81,2566.89,2613.11,14.821,9.422e-11,2.403e-11,6.095e-12,1.471e-12,3.757e-13,9.236e-14,0,0,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+
+span: 45.9-47.8 ps
+avg step: 15.05 ps

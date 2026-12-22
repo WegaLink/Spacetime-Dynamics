@@ -1556,7 +1556,25 @@ Im Rahmen der systematischen Untersuchung der Messwertschwankungen innerhalb ein
 
 --- 
 
-Obige Analyse des Teams ergab deutliche Hinweise, dass die Ursachen der verbliebenen Schwankungen in Gerätekanälen und Umweltkanälen zu suchen sind. Für die Kompensation kann dennoch gezielt nach Verbesserungen auch auf der algorithmischen Seite gesucht werden. Diese Modifikationen werden danach beurteilt, ob sie für den aktuellen konkreten Zustand bei Messwertschwankungen und mittlerer Schrittweite (derzeit 2.5 ps/0.15 ps) eine signifikante Verbesserung erreichen können:
+Obige Analyse des Teams ergab deutliche Hinweise, dass die Ursachen der verbliebenen Schwankungen in Gerätekanälen und Umweltkanälen zu suchen sind. Für die Kompensation kann dennoch gezielt nach Verbesserungen auch auf der algorithmischen Seite gesucht werden. Diese Modifikationen werden danach beurteilt, ob sie für den aktuellen konkreten Zustand bei mittlerer Schrittweite und Messwertschwankungen (derzeit 150 fs / 2.5 ps) eine signifikante Verbesserung erreichen können oder sich andererseits die Laufzeit verbessert.
+
+
+| step [fs] | span [ps] | blocks/s | Messung   |     KI-Script     |          Algorithmus         |
+|-----------|-----------|----------|-----------|-------------------|------------------------------|
+|   146     |  1.1      |   0.08   | [Messung](https://github.com/WegaLink/Spacetime-Dynamics/raw/refs/heads/main/messungen/WaveForms/nulltest/algorithm_Amplituden_Normalisierung_Mistral_Large_4.txt) | [Mistral Large 4](https://github.com/WegaLink/Spacetime-Dynamics/raw/refs/heads/main/messungen/WaveForms/scripts/Phase_Z7_Amplituden_Normalisierung_Mistral_Large_4.txt) | Amplituden Normalisierung    | 
+|   144     |  1.5-4.5  |   2.7    | [Messung] | [Deep Seek V4.1]()  | Blackman-Harris 3-Term       | 
+| 15050     | 45.9-47.8 |   4.2    | [Messung] | [Grok 4.7]()        | flat top Hann Kompaktfenster | 
+|   174     |  0.7      |   0.33   | [Messung] | [MiniMax M4]()      | gemeinsamer Frequenzfit      | 
+|   137     |  1.1-4.2  |   3.0    | [Messung] | [Claude 5.5]()      | Hann Fenster Amplituden Normalisierung | 
+|   133     |  2.4-4.3  |   3.0    | [Messung] | [GLM 5.3]()         | Hann Fenster Feinstrukturkorrektur | 
+|   136     |  1.2-2.2  |   3.0    | [Messung] | [Reference]()       | Hann Fenster, optimized      | 
+|   136     |  1.0-3.1  |   3.1    | [Messung] | [Kimi K3 Pro]()     | Hann Fenster Phase Refinement | 
+|   177     |  2.0-3.5  |   4.4    | [Messung] | [Gemini 4]()        | Hann Fenster Segmentierung   | 
+|   146     |   1.1     |   0.08   | [Messung] | [Mistral Large 4]() | Amplituden Normalisierung    | 
+|   146     |   1.1     |   0.08   | [Messung] | [Mistral Large 4]() | Amplituden Normalisierung    | 
+|   146     |   1.1     |   0.08   | [Messung] | [Mistral Large 4]() | Amplituden Normalisierung    | 
+|   146     |   1.1     |   0.08   | [Messung] | [Mistral Large 4]() | Amplituden Normalisierung    | 
+
 
 
 - **Quelle:** [KI-Beiträge](https://github.com/WegaLink/Spacetime-Dynamics/raw/refs/heads/main/documentation/ai/A%20-%20Amateur/Diskussion%20zu%20Systemverbesserungen/Methodik%2013/) [Messwertschwankungen](https://github.com/WegaLink/Spacetime-Dynamics/raw/refs/heads/main/documentation/ai/A%20-%20Amateur/Diskussion%20zu%20Systemverbesserungen/Methodik%2013-1/)
