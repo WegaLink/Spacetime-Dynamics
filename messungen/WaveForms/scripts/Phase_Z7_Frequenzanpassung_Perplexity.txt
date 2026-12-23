@@ -1,11 +1,10 @@
 // Perplexity
-// Alternativer Blockschätzer; letzter Ausdruck: Sekunden
+// Optimierter Blockschätzer (Stabilisiert gegen WaveForms-Absturz)
 var x = Scope.Channel1.getData();
 var y = Scope.Channel2.getData();
 var N = Math.min(x.length, y.length);
 var fs = 120e6, f0 = 10e6, PI = Math.PI;
 
-// Löst ein symmetrisches 3x3-Normalgleichungssystem.
 function solve3(A, b) {
     var m = [A[0].slice(), A[1].slice(), A[2].slice()];
     var v = b.slice(), i, j, k, p, t;
@@ -17,7 +16,7 @@ function solve3(A, b) {
         t = m[k]; m[k] = m[p]; m[p] = t;
         t = v[k]; v[k] = v[p]; v[p] = t;
         for (i = k + 1; i < 3; i++) {
-           t = m[i][k] / m[k][k];
+            t = m[i][k] / m[k][k];
             for (j = k; j < 3; j++) m[i][j] -= t * m[k][j];
             v[i] -= t * v[k];
         }
@@ -31,10 +30,11 @@ function solve3(A, b) {
     return z;
 }
 
-function fit(f) {
+// Mit Downsampling (step_n) für performante Frequenzsuche
+function fit(f, step_n) {
     var A = [[0,0,0],[0,0,0],[0,0,0]];
     var bx = [0,0,0], by = [0,0,0], energy = 0;
-    for (var n = 0; n < N; n++) {
+    for (var n = 0; n < N; n += step_n) {
         if (!isFinite(x[n]) || !isFinite(y[n])) return null;
         var w = 0.5 * (1 - Math.cos(2 * PI * n / N));
         var a = 2 * PI * f * (n - (N - 1) / 2) / fs;
@@ -55,17 +55,27 @@ function fit(f) {
 
 var result = NaN;
 if (N >= 12) {
-    var lo = f0 - 2000, hi = f0 + 2000;
-    // Grobe Suche, danach lokale Verfeinerung um das Minimum.
-    for (var pass = 0; pass < 4; pass++) {
-        var best = null, step = (hi - lo) / 20;
-        for (var k = 0; k <= 20; k++) {
-            var r = fit(lo + k * step);
+    var lo = f0 - 1000, hi = f0 + 1000;
+    var best = null;
+    
+    // 1. Grobe Suche mit Downsampling (jedes 10. Sample -> 10x schneller)
+    var step = (hi - lo) / 10;
+    for (var k = 0; k <= 10; k++) {
+        var r = fit(lo + k * step, 10);
+        if (r && (!best || r.score < best.score)) best = r;
+    }
+    
+    // 2. Feine Suche um das beste Ergebnis herum (mit allen Samples)
+    if (best) {
+        lo = best.f - (hi - lo) / 10;
+        hi = best.f + (hi - lo) / 10;
+        step = (hi - lo) / 10;
+        for (var k = 0; k <= 10; k++) {
+            var r = fit(lo + k * step, 1); // Volle Auflösung
             if (r && (!best || r.score < best.score)) best = r;
         }
-        if (!best) break;
-        lo = best.f - step; hi = best.f + step;
     }
+
     if (best) {
         var C1 = best.x[1], S1 = best.x[2];
         var C2 = best.y[1], S2 = best.y[2];
