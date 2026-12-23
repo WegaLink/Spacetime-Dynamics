@@ -2,7 +2,7 @@
   GPT-6 Phasendetektor-Messwertschwankungen
 ═══════════════════════════════════════════════════════════════
 
-Exportiert: 12. Dezember 2026 um 16:35
+Exportiert: 23. Dezember 2026 um 17:27
 Nachrichten: 4
 Modell: GPT-6
 

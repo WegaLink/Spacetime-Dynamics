@@ -2,7 +2,7 @@
   MiniMax M4 Phasendetektor-Schwankungsanalyse
 ═══════════════════════════════════════════════════════════════
 
-Exportiert: 12. Dezember 2026 um 16:38
+Exportiert: 23. Dezember 2026 um 17:29
 Nachrichten: 6
 Modell: MiniMax M4
 

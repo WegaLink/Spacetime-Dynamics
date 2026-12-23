@@ -2,7 +2,7 @@
   Gemini 4 Phasendetektor-Messschwankungen
 ═══════════════════════════════════════════════════════════════
 
-Exportiert: 12. Dezember 2026 um 16:36
+Exportiert: 23. Dezember 2026 um 17:28
 Nachrichten: 4
 Modell: Gemini 4
 

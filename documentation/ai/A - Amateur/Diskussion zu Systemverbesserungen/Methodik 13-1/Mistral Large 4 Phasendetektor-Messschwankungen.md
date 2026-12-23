@@ -2,9 +2,9 @@
   Mistral Large 4 Phasendetektor-Messschwankungen
 ═══════════════════════════════════════════════════════════════
 
-Exportiert: 12. Dezember 2026 um 16:39
+Exportiert: 23. Dezember 2026 um 17:30
 Nachrichten: 6
-Modell: Mistral Large 4
+Modell: Mistral 5 Flash
 
 ───────────────────────────────────────────────────────────────
 

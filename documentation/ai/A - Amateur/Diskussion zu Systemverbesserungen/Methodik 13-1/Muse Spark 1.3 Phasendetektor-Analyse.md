@@ -2,7 +2,7 @@
   Muse Spark 1.3 Phasendetektor-Analyse
 ═══════════════════════════════════════════════════════════════
 
-Exportiert: 12. Dezember 2026 um 16:37
+Exportiert: 23. Dezember 2026 um 17:28
 Nachrichten: 4
 Modell: Muse Spark 1.3
 

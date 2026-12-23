@@ -2,7 +2,7 @@
   Qwen 4 Max Phasendetektor-Rauschanalyse
 ═══════════════════════════════════════════════════════════════
 
-Exportiert: 12. Dezember 2026 um 16:39
+Exportiert: 23. Dezember 2026 um 17:30
 Nachrichten: 4
 Modell: Qwen 4 Max
 

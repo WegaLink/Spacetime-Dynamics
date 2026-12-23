@@ -2,8 +2,8 @@
   Grok 4.7 Phasendetektor-Rauschen analysieren
 ═══════════════════════════════════════════════════════════════
 
-Exportiert: 12. Dezember 2026 um 16:36
-Nachrichten: 6
+Exportiert: 23. Dezember 2026 um 17:27
+Nachrichten: 8
 Modell: Grok 4.7
 
 ───────────────────────────────────────────────────────────────
@@ -248,6 +248,46 @@ dphi / (-2 * PI * 10e6) * 1e12;
 1. **Entkopplung von Amplitude und Phase:** Durch die getrennte Bestimmung von `phi1` und `phi2` via `atan2(sumS, sumC)` und anschließender Subtraktion im Phasenraum wird verhindert, dass Amplitudenflattern des 0.8Vpp-Signals direkt als Zeit-Jitter in die Messung eingeht.
 2. **Erhhalt der physikalischen Dynamik (Kein De-Trending):** Es werden keine künstlichen Tiefpässe oder gleitenden Mittelwerte über die Phasenhistorie gelegt. Jede echte Raumzeit-Schwingung oder mikro-transiente Frequenzänderung bleibt im akkumulierten Vektor erhalten.
 3. **Optimierte Block-Akkumulation:** Das Rauschen innerhalb des 4096er Clusters sinkt, weil die phasenstarre kohärente Aufintegration über die Perioden das unkorrelierte thermische Rauschen des ADCs optimal unterdrückt.
+
+───────────────────────────────────────────────────────────────
+
+[👤 Sie]
+Die Rate hat sich deutlich erhöht, was ein Vorteil ist. Allerdings haben sich der Span und mean step beim neuen Algorithmus drastisch verschlechtert, so wie im angehängten Test im Vergleich zur „optimized“ Referenz zu sehen ist. Müssen eventuell noch Parameter des Algorithmus getuned werden oder ist der Ansatz für die vorliegenden Daten problematisch?
+
+📎 Anhänge: algorithm_flat_top_Hann_Kompaktfenster_Grok_4.7.txt, algorithm_Hann_Fenster_optimized.txt
+
+───────────────────────────────────────────────────────────────
+
+[🤖 KI]
+Das ist eine hervorragende und sehr wichtige Beobachtung! Der Vergleich der beiden Test-Ergebnisse (`algorithm_flat_top_Hann_Kompaktfenster_Grok_4.7.txt` vs. `algorithm_Hann_Fenster_optimized.txt`) zeigt ein klares Bild:
+
+* **Das Referenz-Skript** (originales *optimized*) erzielt einen exzellenten **Span von ~1.6 bis 2.2 ps** und einen stabilen `mean_step_ps` von **~0.13–0.14 ps** (was perfekt der theoretischen Hardware-Auflösung entspricht).
+* **Der neue Vorschlag** ließ den Span auf **~45–47 ps** und den mittleren Schritt (`mean_step_ps`) auf **~15 ps** explodieren!
+
+### Warum ist das passiert? (Die Ursachenanalyse)
+
+Im neuen Skript wurde ein konzeptioneller Fehler eingebaut, der die Phasengenauigkeit massiv zerstört hat:
+
+1. **Aufbrechen des globalen DFT-Vektors:** 
+   Indem die Phasen `phi1` und `phi2` separat über kleinere Blöcke berechnet und per `atan2(sumS, sumC)` extrahiert wurden, verliert das System die extrem feine kohärente Integrität des Gesamtdatenblocks ($120\text{ kSamples}$). Bei kurzen Blöcken schlagen Diskretisierungsfehler und ADC-Quantisierungsrauschen pro Block voll durch.
+2. **Die Multiplikations-Magie des Originals:** 
+   Das originale *optimized*-Skript macht im Kern etwas Geniales: Es bildet ein **Kreuzprodukt im DFT-Raum** (`re = C1 * C2 + S1 * S2`, `im = C1 * S2 - S1 * C2`). Mathematisch entspricht das einer direkten, phasenstarren Multiplikation der komplexen Zeiger über den *gesamten* Puffer. Dadurch heben sich gemeinsame Amplituden- und Gleichtakt-Schwankungen perfekt auf, und die Phasenbeziehung wird mit maximaler mathematischer Schärfe über die vollen $20000$ Perioden ($120\text{ kSamples}$) integriert.
+
+Der Ansatz, die Phasen separat zu berechnen (`phi2 - phi1`), war für diese Datenstruktur also tatsächlich **problematisch**, weil er die globale Kohärenz zerstört hat.
+
+---
+
+### Was ist die Konsequenz für die Suche nach Algorithmen?
+
+1. **Zurück zum Bewährten bei der Vektor-Verknüpfung:** Jede zukünftige Modifikation muss die **komplexe Kreuzkorrelation / Zeiger-Multiplikation** (`re`/`im`) über den gesamten Datenblock beibehalten, da nur so der extrem niedrige Span (~1.5 ps) und der feine Schritt (~0.14 ps) erreicht werden.
+2. **Wo dürfen wir dann überhaupt ansetzen, wenn wir den Algorithmus verbessern wollen?**
+   * **Fensterungs-Optimierung:** Das Hann-Fenster über die Gesamtlänge ist gut, aber bei exakt ganzzahligen Perioden ($SPP=12$) könnte ein Flap-Top- oder Blackman-Harris-Fenster *als Gesamtfenster über die 120k Samples* getestet werden, um Leckage-Effekte weiter zu minimieren.
+   * **Sub-Sample-Interpolation:** Der `atan2(im, re)` liefert das Ergebnis im Bogenmaß. Man könnte eine parabolische oder kubische Korrektur auf die benachbarten DFT-Bins legen, falls geringfügige Asynchronizitäten zwischen 10 MHz und 120 MS/s (Rest-Aliasing) auftreten.
+
+### Fazit für den GitHub-Eintrag / Methodik 13-1:
+Der Test hat bewiesen, dass der originale, global integrierende Vektor-Multiplikations-Algorithmus (`Phase_Z7_optimized.txt`) den aktuellen Hardware-Gegebenheiten des Eclypse Z7 SDR optimal angepasst ist und algorithmisch nicht einfach durch blockweise Phasenbildung ersetzt werden darf, ohne die Präzision zu verlieren. 
+
+Soll ich diesen Erkenntnisstand direkt als Ergänzung für den Diskussionsstand im GitHub-Repository formulieren?
 
 ═══════════════════════════════════════════════════════════════
   Ende der Konversation

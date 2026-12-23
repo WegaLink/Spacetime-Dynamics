@@ -1,5 +1,15 @@
+--- START --- Setup: GPSDO ChC/A an SDR Ch1/2, 0.8Vpp, Sub-Sample Phase Correction, Quen 4 Max | PERIODS=20000 | CLUSTER=4096
+2026-12-23T08:05:38.183Z  mean=2433.5 ps  span=171.7 ps  tau0=331.23 ms  blocks/s=3.0 meas=210.8 ms
+2026-12-23T08:28:14.889Z  mean=2434.6 ps  span=171.2 ps  tau0=329.56 ms  blocks/s=3.0 meas=210.6 ms
+2026-12-23T08:50:44.765Z  mean=2434.2 ps  span=171.9 ps  tau0=328.27 ms  blocks/s=3.0 meas=209.8 ms
+2026-12-23T09:13:09.362Z  mean=2434.4 ps  span=171.8 ps  tau0=329.19 ms  blocks/s=3.0 meas=210.0 ms
+2026-12-23T09:35:37.712Z  mean=2435.8 ps  span=173.0 ps  tau0=329.92 ms  blocks/s=3.0 meas=210.7 ms
 
 utc,tau0_s,mean_ps,min_ps,max_ps,mean_step_ps,adev_1tau0,adev_4tau0,adev_16tau0,adev_64tau0,adev_256tau0,adev_1024tau0,block_events,cluster_event,temp_z7_c,temp_ch1_c,temp_ch2_c,temp_gpsdo_c,pressure_hpa,humidity_%,air_iaq,linacc_x_ms2,linacc_y_ms2,linacc_z_ms2,magnet_x_ut,magnet_y_ut,magnet_z_ut
+2026-12-23T08:05:38.183Z,0.331227,2433.51,2342.31,2514.06,57.509,2.606e-10,6.591e-11,1.605e-11,4.105e-12,9.980e-13,2.513e-13,0,0,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+2026-12-23T08:28:14.889Z,0.329560,2434.55,2343.27,2514.43,57.308,2.628e-10,6.563e-11,1.639e-11,4.119e-12,1.034e-12,2.620e-13,0,0,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+2026-12-23T08:50:44.765Z,0.328267,2434.24,2342.17,2514.09,57.753,2.652e-10,6.578e-11,1.629e-11,4.123e-12,1.024e-12,2.573e-13,0,0,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+2026-12-23T09:13:09.362Z,0.329186,2434.42,2342.79,2514.57,58.411,2.646e-10,6.557e-11,1.654e-11,4.138e-12,1.021e-12,2.581e-13,0,0,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN
 
-span:  ps
-avg step:  fs
+span: 172 ps
+avg step: 57500 fs

@@ -2,7 +2,7 @@
   DeepSeek V4.1 Phasendetektor-Messschwankungen
 ═══════════════════════════════════════════════════════════════
 
-Exportiert: 12. Dezember 2026 um 16:38
+Exportiert: 23. Dezember 2026 um 17:30
 Nachrichten: 4
 Modell: DeepSeek V4.1
 

@@ -1,0 +1,1 @@
+Die Ressourcen des Eclypse Z7 SDR Systems haben für die Abarbeitung des Scripts nicht ausgereicht (WaveForms Absturz).

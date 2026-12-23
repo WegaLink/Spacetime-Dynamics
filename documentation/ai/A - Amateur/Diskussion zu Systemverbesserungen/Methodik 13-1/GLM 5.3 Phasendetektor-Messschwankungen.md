@@ -2,7 +2,7 @@
   GLM 5.3 Phasendetektor-Messschwankungen
 ═══════════════════════════════════════════════════════════════
 
-Exportiert: 12. Dezember 2026 um 16:37
+Exportiert: 23. Dezember 2026 um 17:29
 Nachrichten: 4
 Modell: GLM 5.4
 

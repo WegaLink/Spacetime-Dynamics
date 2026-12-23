@@ -2,9 +2,9 @@
   Claude 5.5 Phasendetektor-Messschwankungen
 ═══════════════════════════════════════════════════════════════
 
-Exportiert: 12. Dezember 2026 um 16:36
+Exportiert: 23. Dezember 2026 um 17:28
 Nachrichten: 4
-Modell: Claude 5.5
+Modell: Claude 5.6
 
 ───────────────────────────────────────────────────────────────
 
